@@ -1,0 +1,2269 @@
+# NSI Python : cours en texte brut
+
+> NSI Python est un site gratuit de révision de la spécialité NSI (Python) pour le bac, en Première et en Terminale : 22 chapitres de cours, plus de 100 exercices corrigés automatiquement, des fiches de synthèse, des épreuves chronométrées et une console Python exécutable dans le navigateur. Il est édité à titre non professionnel, sans publicité, sans compte ni cookie.
+
+Ce fichier reprend le texte des 22 chapitres du cours affichés sur https://revise-python.vercel.app/ (section « Cours »). Il est généré automatiquement à partir du site : le site lui-même a besoin de JavaScript pour afficher ces cours. Les exemples de code sont en Python 3 (certains chapitres utilisent SQL). Droits réservés : les courtes citations avec le nom du site et un lien sont autorisées (voir https://revise-python.vercel.app/mentions-legales).
+
+## Sommaire
+
+- Chapitre 0 : Les Bases de Python (Débutant, 20 min)
+- Chapitre 1 : Les Listes (Débutant, 20 min)
+- Chapitre 2 : Les Fonctions (Débutant, 22 min)
+- Chapitre 3 : Tris : Insertion & Sélection (Difficile, 25 min)
+- Chapitre 4 : Recherche & Dichotomie (Intermédiaire, 22 min)
+- Chapitre 5 : Min, Max, Moyenne & Seuil (Débutant, 18 min)
+- Chapitre 6 : Listes par Compréhension (Intermédiaire, 18 min)
+- Chapitre 7 : Tableaux 2D & Tables (Intermédiaire, 18 min)
+- Chapitre 8 : Listes de Texte & Lettres (Débutant, 15 min)
+- Chapitre 9 : Les Dictionnaires (Intermédiaire, 22 min)
+- Chapitre 10 : Les Modules Python (Débutant, 15 min)
+- Chapitre 11 : Classe et Programmation Orientée Objet (Intermédiaire, 25 min)
+- Chapitre 12 : Piles et Files (Intermédiaire, 20 min)
+- Chapitre 13 : Interfaces et Implémentation (Intermédiaire, 15 min)
+- Chapitre 14 : Récursivité (Difficile, 25 min)
+- Chapitre 15 : Arbre Binaire et Arbre Binaire de Recherche (Difficile, 30 min)
+- Chapitre 16 : Modularité (Intermédiaire, 15 min)
+- Chapitre 17 : Paradigme de Programmation (Intermédiaire, 18 min)
+- Chapitre 18 : Tri Fusion (Difficile, 22 min)
+- Chapitre 19 : Graphes (Difficile, 30 min)
+- Chapitre 20 : Programmation Dynamique (Avancé, 25 min)
+- Chapitre 21 : Le SQL (Intermédiaire, 30 min)
+
+## Chapitre 0 : Les Bases de Python
+
+*Chapitre 0 · ~20 min · Débutant*
+
+> **Astuce :** Ce chapitre est fait pour ceux qui **n'ont jamais codé**. Si tu connais déjà les variables, les boucles et les conditions, tu peux passer directement au chapitre "Les Listes". Sinon, prends ton temps : chaque ligne de code est expliquée en détail.
+
+### Niveau Débutant
+
+#### C'est quoi, "programmer" ?
+
+Programmer, c'est donner des **instructions précises** à l'ordinateur, dans un ordre précis, pour qu'il fasse exactement ce qu'on veut. Python est un **langage de programmation** : une façon d'écrire ces instructions que l'ordinateur peut comprendre et exécuter.
+
+L'ordinateur exécute le code **ligne par ligne, de haut en bas**, sauf si on lui dit explicitement de faire autrement (avec des conditions ou des boucles, qu'on verra plus bas).
+
+#### Les variables : stocker une information
+
+Une **variable**, c'est une **étiquette** qu'on colle sur une valeur pour pouvoir la réutiliser plus tard. On crée une variable avec le signe `=` (qu'on appelle "l'affectation", attention, ce n'est **pas** le signe d'égalité mathématique, c'est "range cette valeur dans cette boîte").
+
+```python
+# On crée une variable "age" et on lui donne la valeur 67
+age = 67
+
+# On crée une variable "prenom" avec une chaîne de caractères (texte)
+# Le texte doit toujours être entre guillemets " " ou apostrophes ' '
+prenom = "Gibaud"
+
+# On affiche les variables avec print()
+print(prenom)   # → Gibaud
+print(age)      # → 67
+
+# On peut changer la valeur d'une variable à tout moment
+age = age + 1
+print(age)      # → 68
+```
+
+> **À savoir :** Le nom d'une variable ne peut pas commencer par un chiffre, ne peut pas contenir d'espace, et ne doit pas être un mot réservé de Python (comme `print` ou `for`). Utilise des noms qui veulent dire quelque chose : `age` plutôt que `x`, `nom_eleve` plutôt que `n`.
+
+#### Les types de données
+
+Chaque valeur en Python a un **type**. Les 4 types de base que tu vas utiliser tout le temps :
+
+```python
+# int : un nombre entier (sans virgule)
+age = 67
+print(type(age))    # → <class 'int'>
+
+# float : un nombre décimal (avec un point, pas une virgule !)
+taille = 1.75
+print(type(taille))  # → <class 'float'>
+
+# str : une chaîne de caractères (du texte)
+prenom = "Gibaud"
+print(type(prenom))  # → <class 'str'>
+
+# bool : un booléen, soit True (vrai), soit False (faux)
+majeur = True
+print(type(majeur))  # → <class 'bool'>
+```
+
+> **Attention :** Erreur très fréquente chez les débutants : écrire `"67"` (avec guillemets, donc un **texte**) au lieu de `67` (un **nombre**). Python ne fait pas de calcul sur du texte : `"67" + 1` provoque une erreur !
+
+#### Les opérateurs de base
+
+Pour faire des calculs ou des comparaisons, Python utilise des **opérateurs**.
+
+```python
+# Opérateurs mathématiques
+print(5 + 3)   # → 8   (addition)
+print(5 - 3)   # → 2   (soustraction)
+print(5 * 3)   # → 15  (multiplication)
+print(5 / 3)   # → 1.666... (division, donne toujours un float)
+print(5 // 3)  # → 1   (division entière, sans le reste)
+print(5 % 3)   # → 2   (modulo : LE RESTE de la division)
+print(5 ** 2)  # → 25  (puissance : 5 au carré)
+
+# Opérateurs de comparaison (donnent True ou False)
+print(5 == 3)  # → False (== compare l'égalité, PAS = !)
+print(5 != 3)  # → True  (différent de)
+print(5 > 3)   # → True
+print(5 = 3)  # → False
+```
+
+> **À savoir :** `=` et `==` sont **très différents** ! `=` sert à donner une valeur à une variable. `==` sert à comparer deux valeurs et répond toujours par `True` ou `False`. C'est l'erreur n°1 des débutants.
+
+#### Les conditions : if / elif / else
+
+Une condition permet d'exécuter du code **seulement si** quelque chose est vrai. C'est la base de toute logique en programmation.
+
+Règle **essentielle** en Python : après `if`, `elif`, `else` (et plus tard `for`, `while`, `def`), il faut toujours mettre **deux points `:`**, et le code qui suit doit être **indenté** (décalé de 4 espaces). C'est cette indentation qui dit à Python "ce bloc de code fait partie de la condition".
+
+```python
+note = 14
+
+if note >= 16:
+    print("Très bien !")
+elif note >= 10:
+    print("Admis")       # ← cette ligne s'exécute (14 >= 10)
+else:
+    print("Recalé")
+
+# elif = "sinon si", on peut en mettre plusieurs
+# else = "sinon", s'exécute si AUCUNE condition au-dessus n'est vraie
+```
+
+> **Attention :** Oublier les deux points `:` ou mal indenter (mélanger espaces et tabulations) sont les deux erreurs de syntaxe les plus fréquentes en début d'apprentissage. Si Python affiche `IndentationError`, vérifie ton indentation !
+
+#### Les boucles : répéter des instructions
+
+Une boucle permet de répéter un bloc de code plusieurs fois, sans avoir à le réécrire. Il y a deux types principaux : `for` (on sait combien de fois on répète) et `while` (on répète tant qu'une condition est vraie).
+
+```python
+# range(5) génère les nombres 0, 1, 2, 3, 4 (5 nombres, mais PAS 5 !)
+for i in range(5):
+    print("Tour numéro", i)
+
+# Affiche :
+# Tour numéro 0
+# Tour numéro 1
+# Tour numéro 2
+# Tour numéro 3
+# Tour numéro 4
+```
+
+```python
+# while répète TANT QUE la condition est vraie
+compteur = 0
+
+while compteur  3:
+    print("Compteur :", compteur)
+    compteur = compteur + 1   # très important : sinon boucle infinie !
+
+# Affiche :
+# Compteur : 0
+# Compteur : 1
+# Compteur : 2
+```
+
+> **Attention :** **Boucle infinie** : si tu utilises `while` et que tu oublies de faire évoluer la variable de la condition (ici `compteur`), le programme ne s'arrêtera jamais et plantera ton navigateur. Vérifie toujours que la condition du `while` finira par devenir fausse.
+
+### Niveau Intermédiaire
+
+#### Combiner conditions avec and / or / not
+
+On peut combiner plusieurs conditions avec `and` (et : les deux doivent être vraies), `or` (ou : au moins une doit être vraie), et `not` (inverse une condition).
+
+```python
+age = 17
+autorisation = True
+
+if age >= 18 or autorisation:
+    print("Accès autorisé")   # s'exécute (autorisation est True)
+
+if age >= 16 and age  18:
+    print("Mineur de plus de 16 ans")
+
+print(not autorisation)   # → False (inverse True)
+```
+
+#### input() : demander une saisie à l'utilisateur
+
+`input()` permet de demander une information à l'utilisateur au clavier. **Attention** : `input()` retourne toujours du **texte (str)**, même si l'utilisateur tape un nombre ! Il faut convertir avec `int()` ou `float()` si tu veux faire des calculs.
+
+```python
+# Dans la console de ce site, input() peut ne pas fonctionner
+# comme dans un terminal classique. Voici le principe :
+
+texte = input("Quel est ton âge ? ")
+print(type(texte))    # → <class 'str'> même si on tape "17" !
+
+age = int(texte)        # on convertit le texte en entier
+print(age + 1)        # fonctionne maintenant
+
+# str(x) fait l'inverse : transforme un nombre en texte
+age = 17
+message = "J'ai " + str(age) + " ans"
+print(message)   # → J'ai 17 ans
+```
+
+> **À savoir :** On ne peut pas additionner directement un texte et un nombre : `"J'ai " + 17` provoque une erreur `TypeError`. Il faut convertir le nombre en texte avec `str()` d'abord.
+
+#### Premiers pas avec les fonctions
+
+Une fonction permet de regrouper des instructions sous un nom, pour les réutiliser sans tout réécrire. On la définit avec `def`, et elle peut renvoyer un résultat avec `return`.
+
+```python
+def carre(x):
+    resultat = x * x
+    return resultat
+
+# On "appelle" la fonction avec une valeur entre parenthèses
+print(carre(5))    # → 25
+print(carre(10))   # → 100
+
+# x est un "paramètre" : une valeur qu'on donne à la fonction
+# resultat est une variable LOCALE : elle n'existe que dans la fonction
+```
+
+> **Astuce :** Le chapitre "Les Fonctions" plus bas dans les cours détaille tout ça en profondeur (paramètres multiples, valeurs par défaut, etc.). Ce chapitre n'en donne que les bases pour débloquer la suite.
+
+### Niveau Difficile
+
+> **Attention :** Cet onglet va plus loin que le programme de début d'année. Il est utile pour comprendre des erreurs un peu plus subtiles et préparer le terrain pour la suite du programme NSI.
+
+#### Portée des variables (scope)
+
+Une variable créée **à l'intérieur** d'une fonction est **locale** : elle n'existe que pendant l'exécution de cette fonction, et elle est invisible depuis l'extérieur. C'est une source d'erreurs fréquente quand on débute.
+
+```python
+def ma_fonction():
+    x = 10   # x est LOCALE à la fonction
+    print(x)
+
+ma_fonction()    # → 10
+print(x)        # NameError : x n'existe pas ici !
+
+# La variable x créée DANS la fonction est détruite
+# dès que la fonction se termine.
+```
+
+> **Attention :** Si tu vois l'erreur `NameError: name 'x' is not defined`, vérifie que tu n'essaies pas d'utiliser une variable créée à l'intérieur d'une fonction depuis l'extérieur de cette fonction.
+
+#### Évaluation paresseuse de and / or
+
+Python arrête d'évaluer une expression `and`/`or` dès qu'il connaît le résultat final. Avec `and`, si le premier terme est `False`, le second n'est jamais évalué (le résultat est forcément `False`). C'est une optimisation, mais ça peut aussi servir à éviter des erreurs.
+
+```python
+L = []
+
+# Sans court-circuit, accéder à L[0] sur une liste vide planterait.
+# Mais comme "len(L) > 0" est False, Python n'évalue JAMAIS L[0] !
+if len(L) > 0 and L[0] == 5:
+    print("trouvé")
+else:
+    print("liste vide ou pas trouvé")   # → s'exécute, sans erreur
+```
+
+#### Erreurs courantes et comment les lire
+
+Quand Python plante, il affiche un message d'erreur (une "exception"). Apprendre à le lire est une compétence clé. Voici les erreurs les plus fréquentes en NSI :
+
+```python
+# NameError : variable utilisée avant d'être créée, ou faute de frappe
+# print(toto)  →  NameError: name 'toto' is not defined
+
+# TypeError : on mélange des types incompatibles
+# "5" + 5  →  TypeError: can only concatenate str (not "int") to str
+
+# IndexError : on accède à un indice qui n'existe pas dans la liste
+# L = [1, 2, 3]
+# L[10]  →  IndexError: list index out of range
+
+# ZeroDivisionError : division par zéro
+# 5 / 0  →  ZeroDivisionError: division by zero
+
+# IndentationError : indentation incorrecte ou incohérente
+# if True:
+# print("test")  →  IndentationError: expected an indented block
+```
+
+> **Astuce :** Quand tu as une erreur, lis-la **de bas en haut** : la dernière ligne te dit le **type d'erreur** et le message. Les lignes au-dessus montrent le chemin (la pile d'appels) qui a mené à cette erreur. C'est presque toujours suffisant pour comprendre le problème.
+
+## Chapitre 1 : Les Listes
+
+*Chapitre 1 · ~20 min · Débutant*
+
+### Niveau Débutant
+
+#### C'est quoi une liste, et pourquoi ça existe ?
+
+Imagine que tu dois stocker les notes de 30 élèves. Tu pourrais créer 30 variables (`note1`, `note2`, ... `note30`), mais ce serait ingérable : impossible de les parcourir facilement, impossible de savoir combien il y en a sans compter à la main, et un cauchemar à maintenir.
+
+Une **liste** résout ce problème : c'est une **seule variable** qui contient plusieurs valeurs, rangées dans l'ordre. C'est la structure de données la plus utilisée en Python, car presque tous les problèmes qu'on te posera au bac (trier, chercher, calculer une moyenne...) partent d'une liste de valeurs.
+
+#### Pourquoi les indices commencent à 0 (et pas à 1)
+
+C'est LA question que tout le monde se pose en débutant. La réponse : un indice ne représente pas "le combientième élément", mais **le décalage par rapport au début de la liste**. Le premier élément est à 0 pas de décalage de lui-même. Ce choix vient de très bas niveau (comment l'ordinateur retrouve une case en mémoire), mais retiens surtout ceci : c'est une convention universelle dans presque tous les langages de programmation, donc autant s'y habituer tout de suite plutôt que de lutter contre.
+
+Par exemple : `L = [87, 12, 3]`, `L[0]` vaut 87 (le 1er), `L[1]` vaut 12 (le 2e), `L[2]` vaut 3 (le 3e, et aussi le dernier).
+
+```python
+# On crée une liste avec des crochets [ ], les valeurs séparées par des virgules
+L = [87, 12, 3, 199]
+
+# On accède à un élément avec son indice entre crochets
+print(L[0])    # → 87 (le 1er élément, indice 0)
+print(L[2])    # → 3  (le 3e élément, indice 2)
+
+# L[-1] veut dire "le dernier". Pratique quand on ne connaît pas
+# la longueur exacte de la liste : pas besoin de calculer len(L)-1 !
+print(L[-1])   # → 199 (le dernier, quelle que soit la taille de L)
+
+# len() retourne le NOMBRE d'éléments (pas le dernier indice !)
+# Si la liste a 4 éléments, len(L) vaut 4, mais le dernier indice est 3
+print(len(L))   # → 4
+
+# .append() ajoute un élément à LA FIN de la liste, en place
+# (pas besoin de faire L = L.append(42), ça écraserait L !)
+L.append(42)
+print(L)        # → [87, 12, 3, 199, 42]
+```
+
+> **Attention :** Erreur très fréquente : essayer d'accéder à `L[len(L)]` en pensant avoir le dernier élément. C'est faux ! Si `len(L)` vaut 4, les indices valides sont 0, 1, 2, 3 : `L[4]` provoque une `IndexError`. Le dernier indice valide est toujours `len(L) - 1`, ou plus simplement `L[-1]`.
+
+#### Parcourir une liste : pourquoi utiliser une boucle plutôt que tout écrire à la main
+
+Si ta liste contient 3 éléments, tu pourrais écrire `print(L[0])`, `print(L[1])`, `print(L[2])` à la main. Mais si elle en contient 1000 ? Ou si tu ne sais même pas combien elle en contient à l'avance (par exemple, une liste remplie par l'utilisateur) ? C'est exactement le problème que la boucle `for` résout : elle répète une action pour chaque indice, **peu importe la taille de la liste**.
+
+On utilise `range(len(L))` pour générer automatiquement tous les indices valides, de `0` à `len(L) - 1`. C'est cette combinaison (longueur de la liste + range + boucle for) que tu vas retrouver dans quasiment tous tes algorithmes de tri et de recherche.
+
+```python
+L = [10, 20, 30]
+
+# On calcule la longueur UNE SEULE FOIS et on la stocke dans "lg".
+# Pourquoi ? Si on écrivait range(len(L)) directement dans la boucle,
+# Python recalculerait len(L) à chaque tour, inutile ici, mais c'est
+# une bonne habitude à prendre pour des calculs plus coûteux.
+lg = len(L)
+
+# "i" représente l'INDICE (la position), pas la valeur elle-même.
+# range(lg) génère 0, 1, 2 (jamais lg lui-même, donc jamais hors limites)
+for i in range(lg):
+    print("L[", i, "] =", L[i])
+
+# Affiche :
+# L[ 0 ] = 10
+# L[ 1 ] = 20
+# L[ 2 ] = 30
+```
+
+> **Pourquoi :** **À quoi ça sert concrètement ?** Ce pattern (parcourir une liste avec ses indices) est la base de presque tous les algorithmes qu'on te demandera en NSI : trouver le maximum d'une liste, compter combien de fois un élément apparaît, trier une liste, chercher une valeur précise... Tous ces algorithmes commencent par "on parcourt la liste avec une boucle for et range(len(L))".
+
+#### for i in range(len(L)) vs for x in L
+
+Il existe une deuxième façon de parcourir une liste : `for x in L:`, qui donne directement les **valeurs** (pas les indices). Elle est plus simple à lire, mais elle a une limite : si tu as besoin de **modifier** la liste, ou de connaître la **position** d'un élément (par exemple pour un tri, où l'on doit échanger deux positions), tu as besoin des indices, donc de `range(len(L))`.
+
+```python
+L = [10, 20, 30]
+
+# Méthode 1 : avec les indices, utile si on a besoin de la POSITION
+for i in range(len(L)):
+    print("indice", i, "→ valeur", L[i])
+
+# Méthode 2 : directement sur les valeurs, plus simple, mais
+# on ne connaît PAS la position de x dans la liste
+for x in L:
+    print("valeur :", x)
+```
+
+> **Astuce :** Règle simple : si tu dois **modifier** la liste ou comparer des **positions** entre elles (comme dans un tri), utilise `range(len(L))`. Si tu veux juste **lire** chaque valeur une par une, `for x in L` est plus lisible.
+
+### Niveau Intermédiaire
+
+#### Mutabilité : pourquoi L2 = L ne fait PAS une copie
+
+C'est un des pièges les plus fréquents en Python, et comprendre le "pourquoi" évite de le refaire toute sa vie. Une variable qui contient une liste ne contient pas réellement les valeurs : elle contient une **adresse**, un peu comme un post-it avec l'adresse d'une maison, pas la maison elle-même. Quand tu fais `L2 = L`, tu recopies juste l'adresse sur un nouveau post-it, les **deux post-its pointent vers la même maison**. Si tu modifies la maison via `L2`, `L` "voit" aussi le changement, car c'est littéralement la même liste en mémoire.
+
+On dit qu'une liste est **mutable** (modifiable en place). C'est très différent d'un nombre ou d'un texte, qui eux sont **immuables** : `x = 5; y = x; y = 6` ne change jamais la valeur de `x`, car les nombres ne peuvent pas être "modifiés en place".
+
+```python
+# PIÈGE : L2 = L ne copie pas la liste, ça copie juste l'ADRESSE
+L = [1, 2, 3]
+L2 = L                 # L2 pointe vers la MÊME liste que L
+L2[0] = 99
+print(L)             # → [99, 2, 3], L a changé aussi !
+print(L2)            # → [99, 2, 3]
+
+# SOLUTION : .copy() crée une VRAIE nouvelle liste, indépendante
+L = [1, 2, 3]
+L3 = L.copy()
+L3[0] = 99
+print(L)             # → [1, 2, 3]   (inchangée, comme attendu)
+print(L3)            # → [99, 2, 3]  (seule celle-ci a changé)
+```
+
+> **Attention :** Ce piège est une source d'erreurs très fréquente dans les exercices de tri ou de recherche : si ta fonction de tri modifie la liste "en place" avec `L[i], L[j] = L[j], L[i]`, elle modifie la **liste d'origine** aussi, même si tu l'as appelée depuis une autre variable. Utilise `.copy()` quand tu veux garder l'originale intacte pour comparer avant/après.
+
+#### Le slicing : découper une liste sans boucle
+
+Le slicing (`L[début:fin]`) permet d'extraire une sous-partie d'une liste sans écrire de boucle. C'est utile pour des algorithmes comme le tri fusion, où l'on doit régulièrement séparer une liste en deux moitiés. Retiens que la borne de **fin est exclue**, encore une fois, c'est cohérent avec le fait que les indices comptent à partir de 0.
+
+```python
+L = [1, 2, 3, 4, 5]
+
+# L[1:3] veut dire "de l'indice 1 INCLUS à l'indice 3 EXCLU"
+# donc on récupère les indices 1 et 2, pas 3 !
+print(L[1:3])   # → [2, 3]
+
+# Omettre le début = "depuis le tout début"
+print(L[:3])    # → [1, 2, 3]
+
+# Omettre la fin = "jusqu'à la toute fin"
+print(L[2:])    # → [3, 4, 5]
+
+# Astuce utile : L[:] fait une copie complète de la liste,
+# tout comme L.copy(), les deux évitent le piège de mutabilité vu plus haut
+print(L[:])     # → [1, 2, 3, 4, 5] (nouvelle liste)
+```
+
+> **Pourquoi :** **À quoi ça sert concrètement ?** Le tri fusion (un algorithme de tri très efficace) fonctionne en séparant la liste en deux avec le slicing (`L[:milieu]` et `L[milieu:]`), en triant chaque moitié séparément, puis en les fusionnant. Sans le slicing, il faudrait écrire des boucles bien plus complexes pour faire la même chose.
+
+## Chapitre 2 : Les Fonctions
+
+*Chapitre 2 · ~22 min · Débutant*
+
+### Niveau Débutant
+
+#### Pourquoi des fonctions ? Le problème qu'elles résolvent
+
+Imagine que dans ton programme, tu dois calculer la moyenne d'une liste à 5 endroits différents. Sans fonction, tu copierais-collerais le même code 5 fois. Le jour où tu trouves un bug dans ce calcul, il faut le corriger... 5 fois, en espérant ne pas en oublier un.
+
+Une **fonction** résout ça : tu écris le code **une seule fois**, tu lui donnes un nom, et tu l'appelles autant de fois que tu veux. Si tu dois corriger un bug, tu le corriges à un seul endroit. C'est aussi ce qui permet de découper un gros problème en petits problèmes plus simples à résoudre et à tester séparément.
+
+```python
+# "def" (define = définir) crée une fonction nommée "saluer"
+# qui prend un PARAMÈTRE : "prenom". Un paramètre, c'est une
+# variable qui n'existe QUE pendant l'exécution de la fonction.
+def saluer(prenom):
+    print("Bonjour", prenom, "!")
+
+# On "appelle" la fonction en lui donnant une valeur concrète.
+# Cette valeur remplace "prenom" à l'intérieur de la fonction.
+saluer("Alice")   # → Bonjour Alice !
+saluer("Bob")     # → Bonjour Bob !
+
+# Le code À L'INTÉRIEUR de la fonction ne s'exécute QUE quand
+# on l'appelle. Écrire "def saluer(prenom): ..." n'affiche rien
+# tout seul, c'est juste une "recette" prête à être utilisée.
+```
+
+> **Pourquoi :** **À quoi ça sert concrètement ?** Dans tous tes exercices NSI, tu écris des fonctions comme `maximum(L)`, `tri_bulles(L)`, `recherche(L, x)`. Ce sont des "outils" que tu construis une fois, que tu peux ensuite réutiliser et combiner entre eux pour résoudre des problèmes plus complexes.
+
+#### Le return : pourquoi print() ne suffit pas
+
+Une fonction qui utilise `print()` affiche quelque chose à l'écran, mais ne **renvoie** rien d'utilisable dans le reste du programme. `return` permet à la fonction de "rendre" un résultat, que tu peux ensuite stocker dans une variable, comparer, ou réutiliser dans un calcul. C'est la différence entre "afficher un résultat" et "produire un résultat exploitable".
+
+Si une fonction n'a pas de `return`, Python lui fait quand même renvoyer une valeur spéciale : `None` (qui veut dire "rien"). C'est une source d'erreur fréquente : oublier le `return` et se demander pourquoi le résultat vaut `None`.
+
+```python
+def carre(x):
+    return x * x   # la fonction "rend" x*x à qui l'a appelée
+
+# On peut stocker le résultat retourné dans une variable...
+resultat = carre(5)
+print(resultat)   # → 25
+
+# ...ou l'utiliser directement dans un calcul, car carre(3) est
+# littéralement REMPLACÉ par sa valeur de retour (9) une fois calculé
+print(carre(3) + carre(4))   # → 9 + 16 = 25
+
+# PIÈGE : sans return, on récupère None (pas d'erreur, mais faux résultat)
+def carre_bugge(x):
+    x * x   # calcul fait, mais jamais renvoyé !
+
+print(carre_bugge(5))   # → None (pas 25 !)
+```
+
+> **Attention :** Dès que `return` est exécuté, la fonction **s'arrête immédiatement** : aucune ligne après le `return` ne sera exécutée dans cet appel. C'est très utile pour sortir tôt d'une fonction dès qu'on a trouvé ce qu'on cherchait (par exemple dans une recherche).
+
+#### Paramètre vs variable locale : ce qui reste "à l'intérieur"
+
+Toute variable créée **à l'intérieur** d'une fonction (y compris ses paramètres) est **locale** : elle n'existe que pendant l'exécution de cette fonction, et elle est totalement invisible depuis l'extérieur. C'est volontaire : ça évite qu'une fonction "pollue" accidentellement le reste du programme avec ses variables internes.
+
+```python
+def calcul():
+    resultat_intermediaire = 42   # variable LOCALE à calcul()
+    return resultat_intermediaire
+
+calcul()
+print(resultat_intermediaire)   # NameError !
+# resultat_intermediaire n'existe pas ici, elle a été détruite
+# dès la fin de l'exécution de calcul()
+```
+
+> **Astuce :** Règle d'or : une bonne fonction fait **une seule chose**, et la fait bien. Si tu as du mal à nommer ta fonction simplement (par exemple `traiter_et_afficher_et_sauvegarder`), c'est souvent le signe qu'elle devrait être découpée en plusieurs fonctions plus petites.
+
+### Niveau Intermédiaire
+
+#### La récursion : quand une fonction s'appelle elle-même
+
+Une fonction peut **s'appeler elle-même** : ça s'appelle la récursion. Pourquoi faire ça ? Parce que certains problèmes se décomposent naturellement en un sous-problème identique mais plus petit. Calculer `5!` (factorielle de 5), c'est `5 × 4!`. Et `4!`, c'est `4 × 3!`. On retombe toujours sur le même type de calcul, juste avec un nombre plus petit, jusqu'à atteindre un cas si simple qu'on connaît directement la réponse (le **cas de base**).
+
+Sans cas de base, la fonction s'appellerait indéfiniment jusqu'à faire planter le programme (erreur `RecursionError`). Le cas de base est donc **obligatoire**, pas optionnel.
+
+```python
+def factorielle(n):
+    if n == 0:                        # CAS DE BASE : on connaît la réponse directement
+        return 1
+    return n * factorielle(n - 1)   # CAS RÉCURSIF : on ramène le problème
+                                       # à une version plus petite de lui-même
+
+print(factorielle(5))  # → 120
+```
+
+#### Comment Python déroule vraiment cet appel
+
+Pour bien comprendre la récursion, il faut visualiser ce que Python fait réellement : chaque appel de `factorielle()` est mis "en attente" jusqu'à ce que l'appel suivant renvoie sa réponse. C'est comme une pile d'assiettes : on empile les appels un par un, puis on les dépile en calculant chaque résultat, du dernier appel (le cas de base) jusqu'au premier.
+
+```python
+# Appel de factorielle(3), étape par étape :
+#
+# factorielle(3) demande 3 * factorielle(2)     → en attente...
+#   factorielle(2) demande 2 * factorielle(1)   → en attente...
+#     factorielle(1) demande 1 * factorielle(0) → en attente...
+#       factorielle(0) → CAS DE BASE → retourne 1 directement
+#     factorielle(1) reçoit 1, calcule 1 * 1 = 1, retourne 1
+#   factorielle(2) reçoit 1, calcule 2 * 1 = 2, retourne 2
+# factorielle(3) reçoit 2, calcule 3 * 2 = 6, retourne 6
+#
+# Résultat final : 6 (= 3 × 2 × 1)
+```
+
+> **Pourquoi :** **Pourquoi apprendre la récursion si une boucle for fait souvent la même chose ?** Certains problèmes sont beaucoup plus naturels à écrire en récursif qu'avec des boucles : parcourir un arbre, résoudre les tours de Hanoï, ou implémenter le tri fusion (qui divise la liste en deux, trie chaque moitié récursivement, puis fusionne). La récursion devient indispensable dès que le problème se découpe lui-même en sous-problèmes similaires.
+
+> **Attention :** Chaque appel récursif doit se rapprocher du cas de base (ici, `n` doit diminuer). Si tu écris `return n * factorielle(n)` par erreur (sans le `- 1`), `n` ne change jamais, le cas de base n'est jamais atteint, et Python finit par planter avec une `RecursionError: maximum recursion depth exceeded`.
+
+## Chapitre 3 : Tris : Insertion & Sélection
+
+*Chapitre 3 · ~25 min · Difficile*
+
+> **Pourquoi :** **Pourquoi apprendre à coder un tri, alors que `sorted()` existe déjà ?** Parce qu'en NSI, l'objectif n'est pas seulement de trier une liste, mais de comprendre **comment un algorithme de tri fonctionne à l'intérieur**, c'est une compétence qu'on évaluera au bac, et qui te prépare à comprendre des algorithmes bien plus complexes plus tard.
+
+### Niveau Tri Sélection
+
+#### Tri par Sélection : l'idée générale
+
+L'idée est simple, presque naturelle : pour trier une liste, on cherche d'abord le **plus petit élément** de toute la liste et on le met en première position. Puis on cherche le plus petit élément **parmi ceux qui restent** (donc à partir de la 2e position), et on le met en 2e position. On répète jusqu'à ce qu'il ne reste plus qu'un élément (forcément déjà à sa place).
+
+**Exemple pas à pas :** `[5, 3, 8, 1]` → le minimum de toute la liste est `1` (indice 3), on l'échange avec la position 0 → `[1, 3, 8, 5]` → le minimum du reste (`[3, 8, 5]`) est `3`, déjà à la bonne place → le minimum de `[8, 5]` est `5`, on l'échange avec `8` → `[1, 3, 5, 8]`, trié !
+
+```python
+def tri_selection(L):
+    lg = len(L)
+
+    # La boucle EXTÉRIEURE représente la position qu'on est en train
+    # de "fixer" définitivement. À chaque tour, tout ce qui est AVANT
+    # l'indice i est déjà trié et ne bougera plus.
+    for i in range(lg):
+
+        # On suppose d'abord (par optimisme) que L[i] est déjà le minimum
+        # du reste de la liste. "minimum" stocke un INDICE, pas une valeur.
+        minimum = i
+
+        # La boucle INTÉRIEURE explore tout ce qui reste APRÈS i,
+        # pour vérifier si notre supposition était correcte.
+        for j in range(i+1, lg):
+            if L[j]  L[minimum]:
+                minimum = j     # On a trouvé plus petit : on met à jour
+
+        # Une fois qu'on a exploré TOUT le reste, "minimum" contient
+        # l'indice du plus petit élément restant. On l'échange avec
+        # la position i pour le "fixer" à sa place définitive.
+        L[i], L[minimum] = L[minimum], L[i]
+
+    return L
+
+L = [5, 3, 8, 1]
+print(tri_selection(L))  # → [1, 3, 5, 8]
+```
+
+> **Pourquoi :** **Pourquoi deux boucles imbriquées ?** La boucle extérieure dit "je m'occupe de la position i". La boucle intérieure répond à la question "quel est le plus petit élément qui n'est pas encore à sa place ?". On ne peut pas répondre à cette question sans regarder chaque élément restant un par un, d'où la deuxième boucle. C'est ce mécanisme "boucle qui en contient une autre" que tu retrouveras dans presque tous les algorithmes de tri.
+
+> **Attention :** Piège fréquent : écrire `if L[j] L[i]` au lieu de `if L[j] L[minimum]` dans la boucle intérieure. Ça casse tout l'algorithme, car `L[i]` ne représente plus forcément le minimum actuel une fois qu'on a commencé à trouver de meilleurs candidats, il faut toujours comparer au **minimum trouvé jusqu'ici**, pas à la valeur de départ.
+
+### Niveau Tri Insertion
+
+#### Tri par Insertion : comme trier des cartes à la main
+
+Pense à la façon dont tu tries naturellement des cartes à jouer : tu regardes la carte suivante dans ton paquet, et tu la glisses à la bonne place parmi les cartes déjà triées dans ta main. C'est exactement le principe du tri par insertion : à chaque étape, la partie gauche de la liste est déjà triée, et on **insère** l'élément suivant à sa juste position dans cette partie triée, en décalant les autres pour lui faire de la place.
+
+```python
+def tri_insertion(L):
+    lg = len(L)
+
+    # On commence à l'indice 1, pas 0 ! Un seul élément (L[0]) est
+    # toujours "déjà trié" tout seul, inutile de le traiter.
+    for i in range(1, lg):
+
+        # x est l'élément qu'on va "insérer" dans la partie triée à gauche.
+        # On le sauvegarde AVANT de décaler quoi que ce soit, sinon
+        # on perdrait sa valeur en écrasant la case.
+        x = L[i]
+        j = i - 1
+
+        # Tant qu'on n'est pas arrivé au début (j >= 0) ET que l'élément
+        # à gauche est plus grand que x, on décale cet élément vers
+        # la droite pour "libérer" une place pour x.
+        while j >= 0 and x  L[j]:
+            L[j + 1] = L[j]   # décalage vers la droite
+            j = j - 1
+
+        # Dès que la condition du while est fausse (soit j  0, soit
+        # on a trouvé un élément plus petit que x), c'est ici que
+        # x doit être inséré : juste après ce dernier j.
+        L[j + 1] = x
+
+    return L
+
+L = [5, 3, 8, 1]
+print(tri_insertion(L))  # → [1, 3, 5, 8]
+```
+
+> **Pourquoi :** **Pourquoi sauvegarder x avant de décaler ?** Si on écrivait directement `L[j+1] = L[j]` sans avoir gardé `x = L[i]` à part, on écraserait la valeur qu'on cherche justement à replacer ailleurs, elle serait perdue dès le premier décalage. C'est un principe général en programmation : sauvegarder une valeur avant de l'écraser si on en aura encore besoin plus tard.
+
+### Niveau Comparaison
+
+#### Comparaison des deux tris : lequel choisir, et pourquoi
+
+**Tri Sélection :** il fait **toujours** le même nombre de comparaisons, peu importe si la liste de départ est déjà bien rangée ou complètement dans le désordre. Sa complexité est toujours O(n²).
+
+**Tri Insertion :** lui s'adapte à la situation. Si la liste est déjà presque triée, le `while` intérieur ne fait presque aucun tour à chaque étape, la complexité descend jusqu'à O(n) dans le meilleur cas (liste déjà triée). Mais dans le pire cas (liste triée à l'envers), il reste O(n²), comme le tri sélection.
+
+Les deux sont suffisants pour le programme du Bac NSI, mais savoir expliquer **pourquoi** l'un peut être plus rapide que l'autre selon les données est une vraie compétence attendue à l'oral comme à l'écrit.
+
+> **À savoir :** La complexité O(n²) signifie concrètement : si la liste est 2 fois plus grande, l'algorithme prend environ 4 fois plus de temps (2² = 4). C'est pour ça qu'on cherche des algorithmes de tri plus efficaces (comme le tri fusion, en O(n log n)) pour de très grandes listes, `sorted()` en Python utilise justement un algorithme bien plus rapide que ceux qu'on code ici, mais comprendre les tris "simples" est la première étape avant de comprendre les plus complexes.
+
+## Chapitre 4 : Recherche & Dichotomie
+
+*Chapitre 4 · ~22 min · Intermédiaire*
+
+### Niveau Recherche séquentielle
+
+#### Recherche séquentielle : la méthode naturelle
+
+C'est la méthode la plus intuitive : on regarde chaque élément de la liste, un par un, dans l'ordre, jusqu'à trouver celui qu'on cherche (ou jusqu'à avoir tout regardé sans le trouver). Elle fonctionne **toujours**, même sur une liste dans le désordre, c'est son gros avantage. Son inconvénient : dans le pire des cas, il faut regarder **tous les éléments** avant de conclure, ce qui devient lent sur une très grande liste (on appelle ça une complexité O(n) : le temps augmente proportionnellement à la taille de la liste).
+
+```python
+def recherche_element(L, x):
+    # On part du principe que x n'est PAS dans la liste (-1 = "pas trouvé").
+    # C'est une convention très courante : -1 est un indice impossible,
+    # donc on le distingue facilement d'un vrai indice de la liste.
+    indice = -1
+    lg = len(L)
+
+    for i in range(lg):
+        if L[i] == x:
+            indice = i    # On a trouvé x à la position i, on la retient
+
+    return indice
+
+L = [87, 12, 28, 5]
+print(recherche_element(L, 28))  # → 2
+print(recherche_element(L, 99))  # → -1 (absent de la liste)
+```
+
+> **Pourquoi :** **Pourquoi ne pas s'arrêter dès qu'on a trouvé x ?** Ici, la version montrée continue de parcourir toute la liste même après avoir trouvé `x`, car s'il y a des doublons, elle retient le **dernier** indice trouvé. Si tu veux t'arrêter dès la première occurrence (ce qui est plus rapide en moyenne), ajoute un `return i` directement dans le `if`, la fonction s'arrêtera immédiatement, sans regarder le reste de la liste inutilement.
+
+### Niveau Dichotomie
+
+#### Recherche dichotomique : pourquoi c'est tellement plus rapide
+
+Imagine que tu cherches un mot dans un dictionnaire papier. Tu ne commences pas à la page 1 et tu ne tournes pas les pages une par une, tu ouvres le dictionnaire **au milieu**, tu regardes si le mot cherché vient avant ou après alphabétiquement, puis tu répètes la même stratégie sur la moitié concernée. C'est exactement le principe de la recherche dichotomique.
+
+**Condition indispensable :** la liste doit être **déjà triée**. Sans ça, comparer avec le milieu ne nous dit rien sur où se trouve l'élément cherché : la stratégie ne fonctionne que parce qu'on sait que tout ce qui est à gauche du milieu est plus petit, et tout ce qui est à droite est plus grand.
+
+#### Pourquoi c'est tellement plus rapide (O(log n) vs O(n))
+
+Avec la recherche séquentielle, chercher dans une liste de 1000 éléments peut nécessiter jusqu'à 1000 comparaisons. Avec la dichotomie, on divise la zone de recherche par 2 à chaque étape : 1000 → 500 → 250 → 125 → ... jusqu'à 1. Il ne faut qu'environ 10 étapes (car 2¹⁰ = 1024) au lieu de 1000. C'est la différence entre une complexité **O(n)** et **O(log n)**, et cet écart devient énorme quand la liste grandit : pour un million d'éléments, la dichotomie n'a besoin que d'environ 20 étapes.
+
+```python
+def recherche_dichotomique(L, x):
+    # debut et fin délimitent la ZONE où x peut encore se trouver.
+    # Au départ, cette zone, c'est toute la liste.
+    debut = 0
+    fin = len(L) - 1
+
+    # Tant que la zone de recherche n'est pas vide (debut = fin),
+    # il reste des éléments à examiner.
+    while debut = fin:
+
+        # // fait une DIVISION ENTIÈRE (sans virgule). On a besoin d'un
+        # indice valide, donc jamais un nombre décimal comme 3.5.
+        milieu = (debut + fin) // 2
+
+        if x == L[milieu]:
+            return milieu             # Trouvé ! On arrête tout de suite.
+        elif x  L[milieu]:
+            # x est plus petit que le milieu : comme la liste est TRIÉE,
+            # x ne peut être que dans la moitié GAUCHE. On réduit
+            # la zone en ramenant "fin" juste avant le milieu.
+            fin = milieu - 1
+        else:
+            # x est plus grand : il ne peut être que dans la moitié DROITE.
+            debut = milieu + 1
+
+    # Si on sort de la boucle, c'est que debut a dépassé fin :
+    # la zone de recherche est vide, x n'existe pas dans la liste.
+    return -1
+
+L = [1, 2, 3, 4, 5, 6, 7, 8]  # Déjà triée !
+print(recherche_dichotomique(L, 7))  # → 6
+```
+
+#### Déroulement pas à pas
+
+Reprenons l'exemple ci-dessus, chercher `7` dans `[1,2,3,4,5,6,7,8]` (indices 0 à 7) :
+
+**Étape 1 :** debut=0, fin=7 → milieu=3 → `L[3]=4`. Comme 7 > 4, on cherche à droite : debut=4.  
+**Étape 2 :** debut=4, fin=7 → milieu=5 → `L[5]=6`. Comme 7 > 6, on cherche à droite : debut=6.  
+**Étape 3 :** debut=6, fin=7 → milieu=6 → `L[6]=7`. Trouvé ! On retourne l'indice 6.
+
+Seulement 3 comparaisons ont suffi, contre potentiellement 7 avec une recherche séquentielle.
+
+> **Attention :** La dichotomie ne fonctionne **que sur une liste déjà triée**. Si tu l'utilises sur une liste dans le désordre, elle donnera souvent un résultat faux (elle peut conclure "pas trouvé" alors que l'élément est bien présent, juste au mauvais endroit par rapport à l'hypothèse de tri). Si ta liste n'est pas triée, il faut la trier d'abord (avec un des algorithmes du chapitre précédent, ou `sorted()`) avant d'utiliser la dichotomie.
+
+## Chapitre 5 : Min, Max, Moyenne & Seuil
+
+*Chapitre 5 · ~18 min · Débutant*
+
+#### Maximum & Minimum : pourquoi initialiser avec L[0] et pas 0
+
+Pour trouver le plus grand élément d'une liste, l'idée est de garder une variable "meilleur candidat trouvé jusqu'ici", et de la mettre à jour à chaque fois qu'on trouve mieux. La question piège : avec quelle valeur commencer cette variable ?
+
+Beaucoup de débutants écrivent `maximum = 0` par réflexe. C'est une erreur silencieuse : si **tous** les éléments de la liste sont négatifs (par exemple des températures en hiver), aucun ne sera jamais supérieur à 0, et la fonction renverra 0 au lieu du vrai maximum, sans provoquer d'erreur, ce qui rend le bug très difficile à repérer. La bonne pratique est d'initialiser avec `L[0]`, le premier élément réel de la liste : ainsi, peu importe si toutes les valeurs sont négatives, positives, ou mélangées, la fonction reste correcte.
+
+```python
+def maximumListe(L):
+    # On part du premier élément RÉEL de la liste, pas d'une valeur
+    # arbitraire comme 0, sinon une liste de nombres négatifs
+    # donnerait un résultat faux (voir explication au-dessus).
+    maximum = L[0]
+    for i in range(len(L)):
+        if L[i] > maximum:
+            maximum = L[i]     # On a trouvé mieux, on met à jour
+    return maximum
+
+def valeur_moyenne(L):
+    # La moyenne = somme de tous les éléments / nombre d'éléments.
+    # On doit calculer la somme AVANT de pouvoir diviser.
+    somme = 0   # Ici, 0 est correct : c'est un ÉLÉMENT NEUTRE de l'addition
+              # (ajouter 0 ne change jamais rien), pas un candidat comme
+              # dans maximumListe. C'est une situation différente !
+    for i in range(len(L)):
+        somme = somme + L[i]
+    return somme / len(L)
+
+def plus_grand_sous_seuil(L, seuil):
+    # Ici, l'initialisation à 0 EST un piège potentiel : si tous les
+    # éléments sous le seuil sont négatifs, cette fonction renverrait
+    # 0 par erreur, alors que 0 n'est peut-être même pas dans la liste !
+    # Une version plus sûre initialiserait avec le premier élément
+    # respectant déjà la condition = seuil.
+    plus_grand = 0
+    for i in range(len(L)):
+        if L[i] = seuil and L[i] > plus_grand:
+            plus_grand = L[i]
+    return plus_grand
+
+L = [87, 3, 199, 45, 22]
+print(maximumListe(L))               # → 199
+print(valeur_moyenne(L))             # → 71.2
+print(plus_grand_sous_seuil(L, 50))  # → 45
+```
+
+> **Pourquoi :** **À quoi ça sert de faire attention à ce détail ?** Ce genre de bug silencieux (pas d'erreur, mais un résultat parfois faux) est exactement le type de piège qu'on te demandera de repérer à l'écrit du Bac, dans les exercices "que fait ce code ?" ou "corrige ce code". Comprendre pourquoi `L[0]` est plus sûr que `0` te permettra de repérer ce genre d'erreur instantanément.
+
+> **Attention :** Teste toujours tes fonctions avec des cas "limites" : une liste de nombres négatifs, une liste avec un seul élément, une liste où le résultat cherché est le premier ou le dernier élément. C'est souvent dans ces cas particuliers que les bugs silencieux se révèlent.
+
+## Chapitre 6 : Listes par Compréhension
+
+*Chapitre 6 · ~18 min · Intermédiaire*
+
+#### Pourquoi cette syntaxe existe : le problème qu'elle résout
+
+Créer une liste de carrés avec une boucle classique demande 3 lignes : créer une liste vide, boucler, puis ajouter avec `.append()` à chaque tour. Cette suite d'opérations ("créer liste vide" → "boucler" → "ajouter") est tellement fréquente en Python que le langage propose une écriture condensée : la **liste en compréhension**. Elle fait exactement la même chose, mais en une seule ligne, ce qui rend le code plus court et, une fois qu'on est habitué à la lire, souvent plus clair d'un coup d'œil.
+
+La syntaxe : `[expression for variable in iterable]`. On peut lire ça presque comme une phrase en anglais : "la liste de [expression], pour chaque [variable] dans [iterable]".
+
+```python
+# AVANT : la méthode classique avec une boucle (3 lignes)
+carres = []
+for i in range(10):
+    carres.append(i * i)
+
+# APRÈS : la même chose en compréhension (1 ligne)
+# On lit : "la liste de i*i, pour chaque i dans range(10)"
+carres = [i * i for i in range(10)]
+
+print(carres)  # → [0, 1, 4, 9, 16, 25, 36, 49, 64, 81] (les deux versions donnent CE MÊME résultat)
+```
+
+#### Ajouter une condition avec if
+
+On peut filtrer les éléments à inclure en ajoutant un `if` à la fin. Ce `if` se lit comme une condition classique : seuls les éléments qui la vérifient sont gardés dans la liste finale. C'est l'équivalent condensé d'une boucle avec un `if` à l'intérieur avant le `.append()`.
+
+```python
+# 25 zéros, utile pour initialiser une liste avant de la remplir
+zeros = [0 for x in range(25)]
+
+# Nombres de 1 à 25 : on ajoute +1 car range(25) donne 0..24
+addition = [x + 1 for x in range(25)]
+
+# Nombres pairs : 2*x est toujours pair, quel que soit x
+pairs = [2 * x for x in range(25)]
+
+# Nombres impairs : 2*x est pair, donc 2*x+1 est TOUJOURS impair
+impairs = [(2 * x) + 1 for x in range(25)]
+
+# Carrés
+carres = [i * i for i in range(25)]
+
+# Avec condition : le "if" filtre, seuls les nombres qui le
+# vérifient sont gardés dans la liste finale.
+# Ici : pairs (x % 2 == 0) ET strictement supérieurs à 10
+grands_pairs = [x for x in range(50) if x % 2 == 0 and x > 10]
+print(grands_pairs)  # → [12, 14, 16, 18, ...]
+```
+
+> **Pourquoi :** **À quoi ça sert concrètement ?** Les listes en compréhension sont partout dans le code Python "idiomatique" (écrit à la façon Python) : filtrer des données, transformer une liste de mesures, générer des tableaux 2D (chapitre suivant). Savoir les lire est indispensable, car tu les croiseras constamment ; savoir les écrire te fera gagner du temps et rendra ton code plus court à corriger.
+
+> **Astuce :** Règle de lisibilité : si l'expression ou la condition devient trop complexe pour tenir clairement sur une ligne, il vaut mieux revenir à une boucle classique avec `.append()`. Le but d'une compréhension est de **clarifier** le code, pas de le rendre illisible pour "faire court".
+
+## Chapitre 7 : Tableaux 2D & Tables
+
+*Chapitre 7 · ~18 min · Intermédiaire*
+
+#### Pourquoi "une liste de listes" pour représenter une grille
+
+Beaucoup de problèmes du monde réel se représentent naturellement en grille : un plateau de jeu (échecs, morpion), une image (grille de pixels), une feuille de calcul, une carte. Python n'a pas de type "tableau 2D" natif, mais on peut simuler une grille avec une **liste dont chaque élément est lui-même une liste**, chaque sous-liste représente une ligne de la grille.
+
+Pour accéder à une case précise, on utilise deux indices entre crochets : `T[ligne][colonne]`. Le premier crochet sélectionne la ligne (donc une sous-liste), le second sélectionne l'élément dans cette sous-liste.
+
+```python
+# On crée un tableau 10×10 rempli de 0, avec une compréhension imbriquée.
+# Se lit de l'extérieur vers l'intérieur : "une liste de 10 lignes (j),
+# où CHAQUE ligne est elle-même une liste de 10 zéros (i)".
+tableau = [[ 0 for i in range(10)] for j in range(10)]
+
+# Modifier un élément précis : ligne 3, colonne 5.
+# On accède d'abord à la ligne (tableau[3], une liste), puis
+# à l'élément de cette ligne (index 5 de cette sous-liste).
+tableau[3][5] = 99
+
+# Pour afficher toute la grille, on parcourt chaque LIGNE
+# (qui est elle-même une liste), et print() l'affiche entière
+def afficher(T):
+    for ligne in T:
+        print(ligne)
+
+# Table de multiplication : multi[i][j] contiendra i*j.
+# C'est un très bon exemple pour comprendre les tableaux 2D :
+# la valeur d'une case dépend directement de sa POSITION.
+multi = [[i * j for j in range(10)] for i in range(10)]
+afficher(multi)
+```
+
+> **Attention :** Piège fréquent : écrire `tableau = [[0] * 10] * 10` au lieu de la compréhension. Ça a l'air plus court, mais ça crée **10 références vers la MÊME liste interne** ! Modifier une case en modifie 10 en même temps, à cause du même principe de mutabilité vu dans le chapitre "Les Listes". La compréhension `[[0 for i in range(10)] for j in range(10)]` crée bien 10 listes vraiment indépendantes.
+
+> **Pourquoi :** **À quoi ça sert concrètement ?** Les tableaux 2D apparaissent dans énormément de sujets du Bac NSI : simuler une grille de jeu, représenter une matrice pour des calculs, stocker un plan de ville sous forme de carte quadrillée. Maîtriser `T[i][j]` et les compréhensions imbriquées est une compétence transversale à beaucoup d'exercices.
+
+## Chapitre 8 : Listes de Texte & Lettres
+
+*Chapitre 8 · ~15 min · Débutant*
+
+#### Un texte est aussi une sorte de liste
+
+En Python, une chaîne de caractères (`str`) se comporte en partie comme une liste : on peut la parcourir lettre par lettre avec `for lettre in mot`, tout comme on parcourt une liste avec `for x in L`. C'est pour ça qu'on peut appliquer les mêmes réflexes (boucles, comptage, comparaison) sur du texte que sur des listes de nombres.
+
+#### Pourquoi deux boucles imbriquées pour chercher une lettre dans une liste de mots
+
+Si on veut compter les occurrences d'une lettre dans **une liste de mots** (pas juste un seul mot), il faut deux niveaux de parcours : d'abord parcourir chaque **mot** de la liste, puis, pour chaque mot, parcourir chaque **lettre** de ce mot. C'est le même principe de double boucle que pour les tableaux 2D, on descend d'un niveau de structure à la fois.
+
+```python
+texte = ["bonjour", "je suis", "en cours", "de", "nsi"]
+
+def nombre_apparitions_lettres(x, texte):
+    nb = 0
+    # Boucle EXTÉRIEURE : on parcourt la liste des mots, un par un
+    for mot in texte:
+        # Boucle INTÉRIEURE : pour CE mot, on parcourt chaque lettre.
+        # C'est possible car un str se parcourt comme une liste de lettres.
+        for lettre in mot:
+            # .lower() met tout en minuscule AVANT de comparer, pour
+            # que "N" et "n" soient considérés comme identiques.
+            # Sans ça, "Nsi" et une recherche de "n" ne matcheraient pas.
+            if lettre.lower() == x.lower():
+                nb += 1
+    return nb
+
+print(nombre_apparitions_lettres("n", texte))  # → 3
+print(nombre_apparitions_lettres("s", texte))  # → 3
+```
+
+> **Astuce :** `.lower()` convertit en minuscule (et `.upper()` fait l'inverse). Comparer systématiquement des versions "normalisées" (toutes en minuscule) est une technique générale très utile dès qu'on compare du texte saisi par un utilisateur, qui peut taper indifféremment en majuscule ou minuscule.
+
+> **Pourquoi :** **À quoi ça sert concrètement ?** Ce pattern (double boucle mot → lettre) est la base d'analyses de texte plus poussées : compter la fréquence des lettres dans un texte (utile en cryptographie pour "casser" un chiffrement simple par analyse de fréquence), vérifier si un mot contient certaines lettres, ou construire un dictionnaire de comptage comme dans le chapitre suivant.
+
+## Chapitre 9 : Les Dictionnaires
+
+*Chapitre 9 · ~22 min · Intermédiaire*
+
+#### Pourquoi les listes ne suffisent pas toujours
+
+Imagine que tu veuilles stocker les informations d'un article : son type, sa matière, sa couleur, son prix. Avec une liste, tu pourrais écrire `article = ["pantalon", "lin", "beige", 40]`, mais comment te souvenir que l'indice 0 c'est le type, l'indice 2 la couleur ? C'est illisible et source d'erreurs dès que la liste s'allonge ou change d'ordre.
+
+Un **dictionnaire** résout ce problème en remplaçant les indices numériques par des **clés nommées**, qui décrivent directement ce qu'elles contiennent. On accède à une valeur par son nom (`article["prix"]`), pas par sa position, beaucoup plus lisible et beaucoup moins fragile si l'ordre des données change.
+
+```python
+# Un dictionnaire se crée avec des accolades { }.
+# Chaque paire "clé": valeur est séparée par une virgule.
+# La clé doit être unique (pas deux fois "prix" par exemple).
+article = {
+    "type": "pantalon",
+    "matiere": "lin",
+    "couleur": "beige",
+    "prix": 40,
+    "marque": "bershka"
+}
+
+# Lire une valeur : on donne la CLÉ entre crochets, pas un indice
+print(article["prix"])       # → 40
+
+# Modifier : même syntaxe qu'une liste, mais avec une clé au lieu d'un indice
+article["prix"] = 50
+print(article["prix"])       # → 50
+
+# Supprimer une paire clé/valeur entière avec .pop()
+article.pop("marque")
+
+# Parcourir : .items() donne à la fois la clé ET la valeur
+# à chaque tour de boucle, contrairement à une liste où on
+# n'a "que" la valeur (ou "que" l'indice avec range(len(L)))
+for cle, valeur in article.items():
+    print(cle, "→", valeur)
+```
+
+> **Attention :** Accéder à une clé qui n'existe pas avec `article["taille"]` provoque une `KeyError`, contrairement à une liste où on aurait une `IndexError` pour un indice trop grand. Pour éviter ce plantage, utilise `article.get("taille")`, qui renvoie `None` (au lieu de planter) si la clé n'existe pas, ou `article.get("taille", "inconnue")` pour définir une valeur par défaut.
+
+#### Le pattern le plus utile : compter avec un dictionnaire
+
+Un des usages les plus fréquents des dictionnaires en NSI : compter combien de fois chaque élément apparaît dans une liste (lettres, mots, notes...). Chaque élément devient une clé, et sa valeur associée est son nombre d'occurrences. La méthode `.get(cle, 0)` est la clé de ce pattern : elle renvoie la valeur actuelle du compteur, ou `0` si l'élément n'a encore jamais été vu, ce qui évite d'avoir à vérifier "est-ce que cette clé existe déjà ?" avant chaque incrémentation.
+
+```python
+mots = ["nsi", "python", "nsi", "code", "nsi"]
+
+compteur = {}   # dictionnaire vide au départ
+
+for mot in mots:
+    # .get(mot, 0) : "donne-moi la valeur actuelle de compteur[mot],
+    # ou 0 si cette clé n'existe pas encore". On ajoute ensuite 1.
+    # Sans .get(), il faudrait écrire un if/else pour vérifier
+    # l'existence de la clé avant de l'incrémenter.
+    compteur[mot] = compteur.get(mot, 0) + 1
+
+print(compteur)  # → {'nsi': 3, 'python': 1, 'code': 1}
+
+# Trouver la clé avec la plus grande valeur :
+# max(dictionnaire, key=dictionnaire.get) compare les VALEURS
+# associées à chaque clé, et renvoie la clé qui gagne.
+mot_frequent = max(compteur, key=compteur.get)
+print(mot_frequent)  # → "nsi"
+```
+
+> **Pourquoi :** **À quoi ça sert concrètement ?** Les dictionnaires sont partout en informatique dès qu'on dépasse le niveau lycée : le format JSON (utilisé par presque toutes les API web) est structurellement un dictionnaire, les bases de données stockent des enregistrements comme des dictionnaires, et de nombreux algorithmes de graphes ou de cache utilisent des dictionnaires pour un accès ultra-rapide aux données par clé.
+
+## Chapitre 10 : Les Modules Python
+
+*Chapitre 10 · ~15 min · Débutant*
+
+#### Pourquoi importer plutôt que tout réécrire soi-même
+
+Si tu as besoin d'une racine carrée, tu pourrais essayer de coder toi-même l'algorithme qui la calcule. Mais quelqu'un l'a déjà fait, testé, et optimisé pour toi, c'est exactement ce que contient un **module** : une bibliothèque de fonctions déjà écrites et prêtes à l'emploi, rangées par thème (calcul, dates, aléatoire...).
+
+On importe un module avec `import nom_module`, une seule fois en général tout en haut du fichier. Ensuite, on accède à ses fonctions avec la syntaxe `nom_module.fonction()` : le point signifie "va chercher cette fonction à l'intérieur de ce module".
+
+```python
+import random
+import math
+import datetime
+
+# random : génère des valeurs aléatoires, utile pour simuler
+# un dé, mélanger des cartes, ou créer un jeu de test aléatoire
+nb = random.randint(1, 100)   # un entier entre 1 et 100 INCLUS
+print("Aléatoire :", nb)
+
+# random.sample(population, k) tire k éléments SANS répétition
+# (contrairement à randint qui pourrait redonner le même nombre
+# plusieurs fois si on l'appelait en boucle)
+liste_aleatoire = random.sample(range(200), 10)
+print("Liste aléatoire :", liste_aleatoire)
+
+# math : fonctions mathématiques qu'il serait fastidieux
+# de recoder soi-même à chaque fois
+print(math.sqrt(144))   # → 12.0 (racine carrée)
+print(math.pi)          # → 3.14159... (constante, pas une fonction : pas de parenthèses !)
+print(math.floor(3.7)) # → 3 (arrondi vers le bas)
+print(math.ceil(3.2))  # → 4 (arrondi vers le haut)
+
+# datetime : manipuler dates et heures, utile pour horodater
+# un événement, calculer une durée, afficher la date du jour
+maintenant = datetime.datetime.now()
+print("Heure :", maintenant)
+```
+
+> **À savoir :** Remarque bien la différence entre `math.pi` (sans parenthèses, car c'est une **valeur** déjà calculée, une constante) et `math.sqrt(144)` (avec parenthèses, car c'est une **fonction** qui a besoin d'un argument pour calculer un résultat).
+
+> **Pourquoi :** **À quoi ça sert concrètement ?** Savoir chercher et utiliser un module existant est une compétence au moins aussi importante que savoir coder soi-même un algorithme, en NSI comme dans la vraie vie du développement logiciel, on réutilise en permanence du code écrit par d'autres plutôt que de tout reconstruire à chaque fois depuis zéro.
+
+## Chapitre 11 : Classe et Programmation Orientée Objet
+
+*Chapitre 11 · ~25 min · Intermédiaire*
+
+> **Pourquoi :** En Première, tu manipulais des types déjà tout faits : listes, dictionnaires, tuples... La Programmation Orientée Objet (POO) te permet de créer **tes propres types**, sur mesure, en regroupant des données et les fonctions qui les manipulent dans un seul bloc : la **classe**.
+
+### Niveau Classe & Instanciation
+
+#### Qu'est-ce qu'une classe ?
+
+Depuis la Première, tu utilises des types déjà tout prêts : `list`, `dict`, `str`... Une **classe**, c'est un type que TU crées toi-même. C'est un **moule** : il décrit la forme que vont avoir les objets fabriqués avec lui (quelles données ils contiennent, quelles actions ils savent faire).
+
+Un **objet** (on dit aussi une **instance**) est une chose concrète construite à partir de ce moule. La classe `Personnage` est le plan ; `heros` et `ennemi` sont deux personnages bien réels, chacun avec ses propres valeurs, exactement comme un plan de maison n'est pas une maison, mais permet d'en construire plusieurs, toutes différentes.
+
+```python
+class Personnage:
+    pass
+
+# On crée deux objets (deux instances) à partir de la classe
+heros = Personnage()
+ennemi = Personnage()
+
+print(type(heros))       # <class '__main__.Personnage'>
+print(heros is ennemi)   # False : ce sont deux objets differents
+```
+
+#### Donner un état à un objet : les attributs
+
+Un objet tout nu (comme `heros` ci-dessus) ne sert pas à grand-chose. On veut qu'il porte des données : son nom, ses points de vie... Ces variables attachées à un objet s'appellent des **attributs**. On les lit et on les modifie avec la notation pointée `objet.attribut`.
+
+```python
+class Personnage:
+    pass
+
+heros = Personnage()
+ennemi = Personnage()
+
+heros.nom = "Aria"
+heros.pv = 100
+print(heros.nom, heros.pv)   # Aria 100
+
+# ennemi est un objet different : il n'a pas ces attributs
+print(hasattr(ennemi, "nom"))   # False
+```
+
+> **Attention :** Ajouter des attributs « à la main » comme ci-dessus fonctionne, mais c'est fragile : rien ne garantit qu'un `Personnage` aura bien un attribut `nom`, et il faut répéter ces lignes pour chaque objet. L'onglet suivant montre la vraie façon de faire.
+
+### Niveau Constructeur __init__
+
+#### Le constructeur __init__
+
+Le **constructeur** est une méthode spéciale, toujours nommée `__init__`, que Python appelle **automatiquement** dès qu'on crée un objet avec `NomDeClasse(...)`. Son rôle : initialiser les attributs de l'objet qui vient de naître.
+
+```python
+class Personnage:
+    def __init__(self, nom, pv=100):
+        self.nom = nom
+        self.pv = pv
+
+heros = Personnage("Aria")
+ennemi = Personnage("Gobelin", 30)
+
+print(heros.nom, heros.pv)     # Aria 100
+print(ennemi.nom, ennemi.pv)   # Gobelin 30
+```
+
+#### self, c'est quoi exactement ?
+
+`self` désigne **l'objet en train d'être construit ou manipulé**. Tu ne le donnes jamais toi-même entre les parenthèses à l'appel : Python le fournit automatiquement.
+
+`Personnage("Aria")` revient à peu près à exécuter `Personnage.__init__(heros, "Aria")` où `heros` est le nouvel objet : `self` prend la place de `heros`, et `self.nom = nom` crée bien l'attribut `nom` sur **cet** objet précis, pas sur un autre.
+
+> **Attention :** `self` doit être le **premier paramètre** de toute méthode, `__init__` compris. L'oublier est l'erreur numéro 1 en Terminale : Python renvoie alors `TypeError: __init__() takes 1 positional argument but 2 were given` (ou similaire), car il essaie de passer l'objet automatiquement sans place prévue pour lui.
+
+### Niveau Les méthodes
+
+#### Une méthode, c'est une fonction qui vit dans la classe
+
+Une **méthode** est définie comme une fonction normale, mais à l'intérieur du bloc `class`, et avec `self` en premier paramètre. Elle peut lire et modifier les attributs de l'objet via `self.attribut`.
+
+```python
+class Personnage:
+    def __init__(self, nom, pv=100):
+        self.nom = nom
+        self.pv = pv
+
+    def subir_degats(self, degats):
+        self.pv = self.pv - degats
+        if self.pv < 0:
+            self.pv = 0
+
+    def est_vivant(self):
+        return self.pv > 0
+
+    def __str__(self):
+        return self.nom + " (" + str(self.pv) + " PV)"
+
+heros = Personnage("Aria")
+heros.subir_degats(30)
+print(heros)                 # Aria (70 PV)
+print(heros.est_vivant())    # True
+heros.subir_degats(1000)
+print(heros.est_vivant())    # False
+```
+
+#### __str__ : contrôler l'affichage
+
+`__str__` est une autre méthode spéciale : elle doit renvoyer une chaîne, et Python l'appelle automatiquement quand on fait `print(objet)`. Sans elle, `print(heros)` afficherait quelque chose de peu lisible comme `<__main__.Personnage object at 0x...>`.
+
+> **Astuce :** Une méthode **lit ou modifie l'état d'un objet précis** (via `self`) ; une fonction classique n'a accès qu'à ce qu'on lui donne en paramètre. Regrouper les données (attributs) et les actions qui vont avec (méthodes) dans une seule classe, c'est le principe central de la POO.
+
+## Chapitre 12 : Piles et Files
+
+*Chapitre 12 · ~20 min · Intermédiaire*
+
+> **Pourquoi :** Jusqu'ici, une liste servait à tout : ajouter, lire ou retirer n'importe où. Piles et files sont des structures plus contraintes, qui n'autorisent qu'un seul point d'entrée-sortie. Cette contrainte n'est pas un défaut : c'est elle qui garantit un ordre précis, et c'est ce qui les rend si utiles.
+
+### Niveau Pile (LIFO)
+
+#### Le principe : LIFO
+
+Une **pile** (*stack*) fonctionne comme une pile d'assiettes : tu ne peux poser une assiette que sur le dessus, et tu ne peux retirer que celle du dessus. Impossible d'attraper celle du milieu sans d'abord enlever celles au-dessus.
+
+On dit qu'une pile est **LIFO** : *Last In, First Out*. Le dernier élément ajouté est le premier retiré. Le raccourci `Ctrl+Z` (annuler) fonctionne exactement comme ça : la dernière action faite est la première annulée.
+
+#### Les opérations d'une pile
+
+Une pile n'offre que trois opérations : **empiler** (ajouter un élément au sommet), **dépiler** (retirer et renvoyer l'élément du sommet), et **est_vide** (tester s'il reste des éléments). C'est justement cette liste courte et fermée d'opérations, son *interface*, qui définit ce qu'est une pile, quelle que soit la façon dont elle est codée derrière.
+
+```python
+pile = []
+
+# empiler = ajouter au sommet
+pile.append(1)
+pile.append(2)
+pile.append(3)
+print(pile)            # [1, 2, 3]  -- le sommet est a droite
+
+# depiler = retirer le sommet
+sommet = pile.pop()
+print(sommet)          # 3
+print(pile)            # [1, 2]
+
+def est_vide(p):
+    return len(p) == 0
+
+print(est_vide(pile))   # False
+```
+
+> **À savoir :** Pourquoi choisir le **bout de droite** de la liste comme sommet ? Parce que `liste.append(x)` et `liste.pop()` (sans indice) travaillent tous les deux en **O(1)** à la fin d'une liste Python. Empiler/dépiler en début de liste obligerait Python à décaler tous les autres éléments : ce serait en O(n).
+
+### Niveau File (FIFO)
+
+#### Le principe : FIFO
+
+Une **file** (*queue*) fonctionne comme une file d'attente à la caisse : le premier client arrivé est le premier servi, et les nouveaux arrivants se placent au bout de la file.
+
+On dit qu'une file est **FIFO** : *First In, First Out*. Le premier élément ajouté est le premier retiré. C'est le principe d'une imprimante partagée : le premier document envoyé s'imprime en premier.
+
+#### Les opérations d'une file
+
+Une file offre **enfiler** (ajouter un élément à l'arrière), **défiler** (retirer et renvoyer l'élément à l'avant), et **est_vide**.
+
+```python
+from collections import deque
+
+file = deque()
+
+# enfiler = ajouter a la fin
+file.append("Client A")
+file.append("Client B")
+file.append("Client C")
+print(file)              # deque(['Client A', 'Client B', 'Client C'])
+
+# defiler = retirer le premier arrive
+premier = file.popleft()
+print(premier)           # Client A
+print(file)              # deque(['Client B', 'Client C'])
+```
+
+> **Attention :** Avec une liste Python classique, `file.pop(0)` retirerait bien le premier élément... mais en **O(n)** : Python doit décaler tous les éléments restants d'une case vers la gauche. Le type `deque` du module `collections` est prévu pour ça : `append()` et `popleft()` y sont tous les deux en O(1). Pour une file, utilise toujours `deque`, jamais une liste.
+
+### Niveau Cas d'usage
+
+#### Où ça sert, concrètement ?
+
+**Pile** : annuler une action (Ctrl+Z), vérifier que des parenthèses sont bien équilibrées, revenir en arrière dans un navigateur, parcourir un labyrinthe ou un arbre en profondeur (tu reverras ça au chapitre sur les graphes). La pile d'appels d'une fonction récursive est elle-même... une pile !
+
+**File** : gérer des tickets de support dans l'ordre d'arrivée, une file d'impression, et le parcours en largeur d'un graphe (également vu plus loin).
+
+```python
+def parentheses_equilibrees(expression):
+    pile = []
+    for caractere in expression:
+        if caractere == "(":
+            pile.append(caractere)
+        elif caractere == ")":
+            if len(pile) == 0:
+                return False
+            pile.pop()
+    return len(pile) == 0
+
+print(parentheses_equilibrees("(a+b)*(c-d)"))    # True
+print(parentheses_equilibrees("(a+b))*(c-d)"))   # False : une parenthese fermante en trop
+print(parentheses_equilibrees("((a+b)"))         # False : une parenthese ouvrante non fermee
+```
+
+> **Astuce :** Pour choisir entre les deux : tu veux annuler ou revenir en arrière → **pile** (dernier arrivé, premier reparti). Tu veux respecter l'ordre d'arrivée → **file** (premier arrivé, premier servi).
+
+## Chapitre 13 : Interfaces et Implémentation
+
+*Chapitre 13 · ~15 min · Intermédiaire*
+
+> **Pourquoi :** Une même structure de données peut souvent être codée de plusieurs façons différentes. Savoir séparer « ce qu'une structure permet de faire » de « comment c'est codé derrière » est une des idées les plus réutilisées de tout le programme de Terminale.
+
+#### L'interface : ce qu'on a le droit de faire
+
+Au chapitre précédent, une pile proposait exactement trois opérations : `empiler`, `dépiler`, `est_vide`. Cette liste d'opérations disponibles (avec ce que chacune fait, sans se soucier de comment) s'appelle l'**interface** de la structure. C'est un contrat : « voici ce que tu peux me demander, et voici ce que je te promets en retour ».
+
+#### L'implémentation : ce qu'il y a derrière
+
+L'**implémentation**, c'est la façon concrète dont le contrat est tenu en code : quelle structure de données est utilisée en interne, quel algorithme fait le travail. Le point important : **une même interface peut avoir plusieurs implémentations différentes**, invisibles de l'extérieur tant que le contrat est respecté.
+
+```python
+# Implementation 1 : avec une liste Python
+class PileListe:
+    def __init__(self):
+        self.donnees = []
+
+    def empiler(self, x):
+        self.donnees.append(x)
+
+    def depiler(self):
+        return self.donnees.pop()
+
+    def est_vide(self):
+        return len(self.donnees) == 0
+
+# Implementation 2 : avec un dictionnaire indexe par un compteur
+class PileDict:
+    def __init__(self):
+        self.donnees = {}
+        self.taille = 0
+
+    def empiler(self, x):
+        self.donnees[self.taille] = x
+        self.taille += 1
+
+    def depiler(self):
+        self.taille -= 1
+        return self.donnees.pop(self.taille)
+
+    def est_vide(self):
+        return self.taille == 0
+
+# Les DEUX respectent la meme interface : on les utilise EXACTEMENT pareil
+for Pile in (PileListe, PileDict):
+    p = Pile()
+    p.empiler(1)
+    p.empiler(2)
+    print(p.depiler(), p.est_vide())   # 2 False
+```
+
+> **Pourquoi :** Pourquoi séparer les deux ? Parce que tant que l'interface ne change pas, on peut changer l'implémentation **sans casser le code qui utilise la structure**, par exemple pour la rendre plus rapide. Le code qui appelle `p.empiler(2)` n'a jamais besoin de savoir si `p` est une `PileListe` ou une `PileDict`.
+
+#### Une idée qui revient tout le long de ce cours
+
+Cette distinction n'est pas propre aux piles : tu la retrouveras pour les **arbres binaires de recherche** (interface : `inserer`, `rechercher` ; implémentation : des nœuds liés par des références) et pour les **graphes** (interface : « quels sont les voisins d'un sommet ? » ; implémentation : matrice ou dictionnaire d'adjacence). Une bonne habitude à prendre : quand tu utilises une structure, demande-toi d'abord *ce qu'elle permet de faire*, avant de te demander comment elle est codée.
+
+> **Astuce :** Un mot que tu croiseras peut-être : **type abstrait** (ou ADT, *Abstract Data Type*). C'est exactement ça : un type défini uniquement par son interface, indépendamment de toute implémentation.
+
+## Chapitre 14 : Récursivité
+
+*Chapitre 14 · ~25 min · Difficile*
+
+> **Pourquoi :** Jusqu'ici, une fonction en appelait d'autres, mais jamais elle-même. La récursivité, c'est une fonction qui s'appelle elle-même pour résoudre un problème en le ramenant à une version plus petite du même problème. C'est une des idées les plus puissantes de l'algorithmique, et la base de plusieurs chapitres qui suivent : tri fusion, arbres, programmation dynamique.
+
+### Niveau Le principe
+
+#### Cas de base + cas récursif
+
+Une fonction est **récursive** quand elle s'appelle elle-même. Pour que ça se termine un jour, il lui faut toujours deux ingrédients : un **cas de base** (une situation simple, traitée directement, sans nouvel appel) et un **cas récursif** (qui appelle la fonction sur une version *plus petite* du problème, en se rapprochant à chaque fois du cas de base).
+
+```python
+def factorielle(n):
+    if n == 0:               # cas de base
+        return 1
+    else:                    # cas recursif
+        return n * factorielle(n - 1)
+
+print(factorielle(5))   # 120
+print(factorielle(0))   # 1
+```
+
+#### La pile d'appels
+
+`factorielle(5)` a besoin du résultat de `factorielle(4)`, qui a besoin de `factorielle(3)`, etc. Chaque appel en attente d'un autre est empilé (oui, une vraie **pile**, comme au chapitre précédent !) jusqu'à atteindre le cas de base. Ensuite, les appels se dépilent un par un, chacun terminant son calcul avec le résultat reçu.
+
+```python
+factorielle(5)
+= 5 * factorielle(4)
+= 5 * (4 * factorielle(3))
+= 5 * (4 * (3 * factorielle(2)))
+= 5 * (4 * (3 * (2 * factorielle(1))))
+= 5 * (4 * (3 * (2 * (1 * factorielle(0)))))
+= 5 * (4 * (3 * (2 * (1 * 1))))
+= 120
+```
+
+> **Attention :** Si le cas de base est oublié, ou n'est jamais atteint, la fonction s'appelle indéfiniment : Python finit par lever `RecursionError: maximum recursion depth exceeded` (la pile d'appels a une taille limitée). Vérifie toujours que chaque appel récursif se rapproche bien du cas de base.
+
+### Niveau Exemples classiques
+
+#### Fibonacci
+
+La suite de Fibonacci se définit déjà de façon récursive : `fib(n) = fib(n-1) + fib(n-2)`, avec `fib(0) = 0` et `fib(1) = 1` comme cas de base. Le code Python suit presque mot pour mot cette définition mathématique.
+
+```python
+def fibonacci(n):
+    if n == 0:
+        return 0
+    elif n == 1:
+        return 1
+    else:
+        return fibonacci(n - 1) + fibonacci(n - 2)
+
+resultats = [fibonacci(i) for i in range(8)]
+print(resultats)   # [0, 1, 1, 2, 3, 5, 8, 13]
+```
+
+> **À savoir :** Ce `fibonacci` recalcule plusieurs fois les mêmes valeurs (`fibonacci(2)` est recalculé à chaque appel de `fibonacci(4)` ET de `fibonacci(5)`...). C'est très inefficace pour un grand `n` : le chapitre sur la **programmation dynamique** montre comment corriger exactement ce défaut.
+
+#### Récursivité sur une liste
+
+La récursivité ne sert pas qu'aux calculs numériques : elle marche sur toute structure qui peut se voir comme « un premier élément + le reste, qui est lui-même une version plus petite de la structure ». Ici, le cas de base est la **liste vide**.
+
+```python
+def somme(liste):
+    if len(liste) == 0:        # cas de base : liste vide
+        return 0
+    else:
+        return liste[0] + somme(liste[1:])
+
+print(somme([1, 2, 3, 4, 5]))   # 15
+print(somme([]))                # 0
+```
+
+### Niveau Récursivité vs Itération
+
+#### Deux outils pour le même problème
+
+Tout ce qui se calcule avec une boucle peut aussi se calculer avec de la récursivité, et réciproquement. La récursivité rend souvent le code plus **lisible** quand le problème se décompose naturellement (un arbre, une liste, un intervalle qu'on coupe en deux). L'itération (boucle) est en général plus **efficace** : pas d'empilement d'appels en attente.
+
+```python
+def factorielle_recursive(n):
+    if n == 0:
+        return 1
+    return n * factorielle_recursive(n - 1)
+
+def factorielle_iterative(n):
+    resultat = 1
+    for i in range(1, n + 1):
+        resultat = resultat * i
+    return resultat
+
+print(factorielle_recursive(6), factorielle_iterative(6))   # 720 720
+```
+
+> **Attention :** Python limite la profondeur de récursion (1000 appels imbriqués par défaut, réglable avec `sys.setrecursionlimit`, mais ça ne fait que reculer le problème). Une version itérative n'a pas cette limite : pour un très grand `n`, préfère-la.
+
+> **Astuce :** En résumé : le problème ressemble à « un cas simple + une version plus petite du même problème » (arbre, division en deux, structure imbriquée) → la récursivité clarifie le code. Simple parcours linéaire, gros volumes → la boucle est plus sûre et plus rapide.
+
+## Chapitre 15 : Arbre Binaire et Arbre Binaire de Recherche
+
+*Chapitre 15 · ~30 min · Difficile*
+
+> **Pourquoi :** Une liste range les données les unes après les autres. Un arbre les organise en hiérarchie. C'est la structure naturelle pour des données qui s'emboîtent (une arborescence de fichiers, un arbre généalogique), et, bien construit, il permet de chercher en temps logarithmique plutôt que linéaire.
+
+### Niveau Vocabulaire & Parcours
+
+#### Vocabulaire
+
+Un **arbre binaire** est fait de **nœuds** reliés entre eux : chaque nœud a au plus deux enfants, appelés **fils gauche** et **fils droit**. Le nœud tout en haut est la **racine** ; un nœud sans enfant est une **feuille**. Un fils, avec tout ce qui est en dessous de lui, forme un **sous-arbre**.
+
+```python
+class Noeud:
+    def __init__(self, valeur, gauche=None, droite=None):
+        self.valeur = valeur
+        self.gauche = gauche
+        self.droite = droite
+
+# Construction "a la main" d'un petit arbre :
+#         4
+#        / \
+#       2   6
+#      / \ / \
+#     1  3 5  7
+arbre = Noeud(4,
+    Noeud(2, Noeud(1), Noeud(3)),
+    Noeud(6, Noeud(5), Noeud(7)))
+
+print(arbre.valeur)                 # 4
+print(arbre.gauche.valeur)          # 2
+print(arbre.droite.droite.valeur)   # 7
+```
+
+#### Les trois parcours classiques
+
+« Parcourir » un arbre, c'est visiter tous ses nœuds dans un certain ordre. Il en existe trois, qui ne diffèrent que par la place où l'on traite la racine : **préfixe** (racine, puis gauche, puis droite), **infixe** (gauche, puis racine, puis droite), **postfixe** (gauche, puis droite, puis racine).
+
+```python
+class Noeud:
+    def __init__(self, valeur, gauche=None, droite=None):
+        self.valeur = valeur
+        self.gauche = gauche
+        self.droite = droite
+
+# Construction "a la main" d'un petit arbre :
+#         4
+#        / \
+#       2   6
+#      / \ / \
+#     1  3 5  7
+arbre = Noeud(4,
+    Noeud(2, Noeud(1), Noeud(3)),
+    Noeud(6, Noeud(5), Noeud(7)))
+
+def parcours_infixe(noeud):
+    if noeud is None:      # cas de base : arbre vide
+        return []
+    return parcours_infixe(noeud.gauche) + [noeud.valeur] + parcours_infixe(noeud.droite)
+
+print(parcours_infixe(arbre))   # [1, 2, 3, 4, 5, 6, 7]
+```
+
+> **À savoir :** Les deux autres s'écrivent sur le même modèle, seul l'endroit où l'on place `[noeud.valeur]` change :
+> 
+> `parcours_prefixe` → `[noeud.valeur] + parcours_prefixe(noeud.gauche) + parcours_prefixe(noeud.droite)`
+> `parcours_postfixe` → `parcours_postfixe(noeud.gauche) + parcours_postfixe(noeud.droite) + [noeud.valeur]`
+
+### Niveau Arbre Binaire de Recherche
+
+#### La propriété d'un ABR
+
+Un **arbre binaire de recherche** (ABR) est un arbre binaire où, **pour chaque nœud** : toutes les valeurs de son sous-arbre gauche lui sont inférieures, et toutes celles de son sous-arbre droit lui sont supérieures. Cette règle doit être vraie à **tous les niveaux**, pas seulement à la racine.
+
+L'arbre du premier onglet en est justement un : à la racine 4, le sous-arbre gauche (2 avec 1 et 3) ne contient que des valeurs 4, le sous-arbre droit (6 avec 5 et 7) que des valeurs > 4, et c'est vrai récursivement dans chaque sous-arbre aussi.
+
+> **Pourquoi :** Remarque que le parcours infixe calculé au premier onglet donne `[1, 2, 3, 4, 5, 6, 7]` : une liste **triée**. Ce n'est pas un hasard : parcourir un ABR en infixe donne toujours les valeurs dans l'ordre croissant, exactement parce que « gauche nœud droite » à chaque étage.
+
+#### Pourquoi c'est intéressant
+
+Grâce à cette propriété, chercher une valeur revient à faire une **recherche dichotomique** (déjà vue en Première) : à chaque nœud, une seule comparaison suffit à éliminer un sous-arbre entier. Si l'arbre est **équilibré** (les deux sous-arbres de chaque nœud ont des hauteurs comparables), sa hauteur est en `O(log n)`, et donc la recherche aussi.
+
+> **Attention :** Un ABR n'est efficace que s'il reste à peu près équilibré. En insérant des valeurs déjà triées (1, puis 2, puis 3...), chaque nœud n'a un enfant que d'un seul côté : l'arbre dégénère en une chaîne, de hauteur `n`. La recherche redevient alors en `O(n)`, comme dans une liste.
+
+### Niveau Recherche & Insertion
+
+#### Rechercher dans un ABR
+
+On compare la valeur cherchée au nœud courant : égale → trouvée ; plus petite → on continue à gauche ; plus grande → on continue à droite. Arriver sur `None` signifie que la valeur n'est pas dans l'arbre.
+
+```python
+class Noeud:
+    def __init__(self, valeur, gauche=None, droite=None):
+        self.valeur = valeur
+        self.gauche = gauche
+        self.droite = droite
+
+def rechercher(noeud, valeur):
+    if noeud is None:
+        return False
+    if valeur == noeud.valeur:
+        return True
+    elif valeur < noeud.valeur:
+        return rechercher(noeud.gauche, valeur)
+    else:
+        return rechercher(noeud.droite, valeur)
+
+# Construction "a la main" d'un petit arbre :
+#         4
+#        / \
+#       2   6
+#      / \ / \
+#     1  3 5  7
+arbre = Noeud(4,
+    Noeud(2, Noeud(1), Noeud(3)),
+    Noeud(6, Noeud(5), Noeud(7)))
+
+print(rechercher(arbre, 5))    # True
+print(rechercher(arbre, 9))    # False
+```
+
+#### Insérer dans un ABR
+
+Même principe : on descend dans l'arbre en comparant, jusqu'à trouver la place vide (`None`) où accrocher un nouveau nœud, ce qui préserve automatiquement la propriété d'ABR.
+
+```python
+class Noeud:
+    def __init__(self, valeur, gauche=None, droite=None):
+        self.valeur = valeur
+        self.gauche = gauche
+        self.droite = droite
+
+def inserer(noeud, valeur):
+    if noeud is None:
+        return Noeud(valeur)
+    if valeur < noeud.valeur:
+        noeud.gauche = inserer(noeud.gauche, valeur)
+    elif valeur > noeud.valeur:
+        noeud.droite = inserer(noeud.droite, valeur)
+    return noeud
+
+def parcours_infixe(noeud):
+    if noeud is None:
+        return []
+    return parcours_infixe(noeud.gauche) + [noeud.valeur] + parcours_infixe(noeud.droite)
+
+# Construction "a la main" d'un petit arbre :
+#         4
+#        / \
+#       2   6
+#      / \ / \
+#     1  3 5  7
+arbre = Noeud(4,
+    Noeud(2, Noeud(1), Noeud(3)),
+    Noeud(6, Noeud(5), Noeud(7)))
+
+arbre = inserer(arbre, 8)
+print(parcours_infixe(arbre))   # [1, 2, 3, 4, 5, 6, 7, 8]
+```
+
+> **Astuce :** Complexités à retenir : recherche et insertion dans un ABR **équilibré** → `O(log n)`. Dans le pire cas (arbre dégénéré en chaîne) → `O(n)`.
+
+## Chapitre 16 : Modularité
+
+*Chapitre 16 · ~15 min · Intermédiaire*
+
+> **Pourquoi :** `random`, `math`, `os`... tu utilises des modules depuis la Première. Ce chapitre montre comment en **écrire un toi-même** : découper un programme en plusieurs fichiers réutilisables plutôt que tout entasser au même endroit.
+
+#### Pourquoi découper son code ?
+
+Un programme qui grossit devient vite difficile à relire, à corriger, à réutiliser : tout est mélangé dans un seul fichier. La solution : découper le code en plusieurs fichiers `.py`, organisés par rôle, et les faire communiquer avec `import`. Chaque fichier `.py` est, en Python, ce qu'on appelle un **module**.
+
+#### Créer et importer son propre module
+
+Rien de spécial à faire pour *créer* un module : n'importe quel fichier `.py` en est déjà un. Pour l'utiliser depuis un autre fichier situé dans le même dossier, il suffit de faire `import nom_du_fichier` (sans le `.py`), puis d'accéder à son contenu avec `nom_du_fichier.chose`.
+
+```python
+# --- fichier outils.py ---
+def double(x):
+    return x * 2
+
+def est_pair(n):
+    return n % 2 == 0
+
+PI_APPROX = 3.14159
+
+# --- fichier principal.py ---
+import outils
+
+print(outils.double(5))       # 10
+print(outils.est_pair(7))     # False
+print(outils.PI_APPROX)       # 3.14159
+```
+
+> **À savoir :** C'est exactement ce que tu fais depuis la Première avec `import random` ou `import math` : ce sont des modules, sauf qu'ils sont déjà écrits pour toi. Ici, tu écris toi-même le module `outils.py`.
+
+#### Le piège : le code s'exécute aussi à l'import
+
+Quand Python importe un fichier, il **exécute réellement tout son code** une première fois, pas seulement les définitions de fonctions. Un `print()` écrit au premier niveau du fichier s'affichera donc aussi chez quelqu'un qui se contente d'importer ce fichier, ce qui est rarement voulu pour du code de test.
+
+```python
+def carre(x):
+    return x * x
+
+print("Test :", carre(4))   # ce print s'execute AUSSI si ce fichier est importe !
+```
+
+#### La solution : if __name__ == "__main__":
+
+Python donne automatiquement une valeur à la variable spéciale `__name__` : elle vaut `"__main__"` quand le fichier est lancé **directement** (`python calc.py`), et elle vaut le nom du module quand ce fichier est **importé** depuis un autre. En mettant le code de test derrière ce test, il ne s'exécute que dans le premier cas.
+
+```python
+# --- fichier calc.py (sans garde) ---
+def carre(x):
+    return x * x
+
+print("Test :", carre(4))   # ce print s'execute AUSSI si ce fichier est importe !
+
+# --- fichier calc.py (avec garde) ---
+def carre(x):
+    return x * x
+
+if __name__ == "__main__":
+    print("Test :", carre(4))   # ne s'execute QUE si ce fichier est lance directement
+```
+
+> **Pourquoi :** Découper son code en modules apporte trois choses : la **réutilisabilité** (le même `outils.py` sert dans plusieurs projets), la **lisibilité** (chaque fichier a un rôle clair) et la possibilité de **tester** chaque module isolément.
+
+> **Astuce :** Le bloc `if __name__ == "__main__":` est une convention tellement répandue que tu la verras dans presque tout code Python un peu sérieux. Prends l'habitude de l'utiliser dans tes propres fichiers dès qu'ils contiennent à la fois des fonctions réutilisables et du code de test.
+
+## Chapitre 17 : Paradigme de Programmation
+
+*Chapitre 17 · ~18 min · Intermédiaire*
+
+> **Pourquoi :** Jusqu'ici tu as écrit du code sans forcément remarquer quel style tu utilisais. Ce chapitre prend du recul : il existe plusieurs grandes familles de langages, les **paradigmes**, qui proposent des façons différentes de penser un programme.
+
+### Niveau Impératif & Objet
+
+#### Qu'est-ce qu'un paradigme ?
+
+Un **paradigme de programmation** est une façon de penser un programme : quel est le « bloc de base » avec lequel on construit (une instruction ? un objet ? une fonction ?), et comment on combine ces blocs. Un même langage peut souvent s'écrire dans plusieurs styles : Python est dit **multi-paradigme**.
+
+#### Le paradigme impératif
+
+C'est celui que tu pratiques depuis la Première : le programme est une suite **d'instructions explicites** qui modifient un état (des variables), une par une, avec des affectations, des boucles, des tests.
+
+```python
+total = 0
+nombres = [3, 7, 2, 9]
+for n in nombres:
+    if n % 2 == 0:
+        total = total + n
+print(total)   # 2
+```
+
+#### Le paradigme objet
+
+Vu au premier chapitre de ce cours : on organise le programme autour d'**objets** qui regroupent des données (attributs) et les actions qui vont avec (méthodes), et le programme avance en faisant interagir ces objets entre eux.
+
+> **À savoir :** Impératif et objet ne s'opposent pas : une méthode, à l'intérieur, est en général écrite dans un pur style impératif (boucles, tests, affectations sur `self`). La POO ajoute une **organisation** par-dessus, elle ne remplace pas l'impératif.
+
+### Niveau Fonctionnel
+
+#### L'idée centrale : décrire, pas modifier
+
+Le paradigme **fonctionnel** pense le programme comme une combinaison de fonctions, un peu comme en mathématiques : on **évalue des expressions** plutôt que de modifier un état pas à pas. Il évite autant que possible de changer des variables en place.
+
+#### Fonction pure
+
+Une fonction est dite **pure** si son résultat ne dépend que de ses arguments, et si elle ne modifie rien en dehors d'elle-même (pas d'affichage, pas de variable globale modifiée). Appelée deux fois avec les mêmes arguments, elle renvoie toujours exactement le même résultat.
+
+```python
+# Pure : le resultat ne depend que de x, rien d'autre n'est modifie
+def double_pur(x):
+    return x * 2
+
+# Impure : modifie une variable en dehors de la fonction (effet de bord)
+compteur = 0
+
+def double_impur(x):
+    global compteur
+    compteur = compteur + 1
+    return x * 2
+
+print(double_pur(5), double_pur(5))     # 10 10 : toujours pareil
+double_impur(5)
+double_impur(5)
+print(compteur)                          # 2 : un effet de bord s'est accumule
+```
+
+#### Les fonctions sont des valeurs comme les autres
+
+En Python, une fonction peut être stockée dans une variable, passée en argument à une autre fonction, ou renvoyée par une fonction. Une fonction qui prend une autre fonction en paramètre s'appelle une **fonction d'ordre supérieur**.
+
+```python
+def carre(x):
+    return x * x
+
+ma_fonction = carre        # une fonction peut etre stockee dans une variable
+print(ma_fonction(5))      # 25
+
+def applique_deux_fois(f, x):
+    return f(f(x))
+
+print(applique_deux_fois(carre, 3))   # 81  (carre(carre(3)) = carre(9) = 81)
+```
+
+#### λ map, filter et les lambdas
+
+Une `lambda` est une fonction anonyme, écrite en une ligne, pratique pour un usage ponctuel. `filter(f, iterable)` ne garde que les éléments pour lesquels `f` renvoie `True` ; `map(f, iterable)` applique `f` à chaque élément.
+
+```python
+nombres = [1, 2, 3, 4, 5, 6]
+
+pairs = list(filter(lambda n: n % 2 == 0, nombres))
+print(pairs)     # [2, 4, 6]
+
+doubles = list(map(lambda n: n * 2, nombres))
+print(doubles)   # [2, 4, 6, 8, 10, 12]
+```
+
+### Niveau Comparaison
+
+#### Le même problème, écrit dans deux styles
+
+Objectif : garder les carrés des nombres pairs d'une liste. En impératif, on décrit **étape par étape** comment construire le résultat. En fonctionnel, on décrit **ce que l'on veut**, en combinant des fonctions.
+
+```python
+# Style imperatif
+def carres_pairs_imperatif(nombres):
+    resultat = []
+    for n in nombres:
+        if n % 2 == 0:
+            resultat.append(n * n)
+    return resultat
+
+# Style fonctionnel
+def carres_pairs_fonctionnel(nombres):
+    return list(map(lambda n: n * n, filter(lambda n: n % 2 == 0, nombres)))
+
+print(carres_pairs_imperatif([1, 2, 3, 4, 5, 6]))     # [4, 16, 36]
+print(carres_pairs_fonctionnel([1, 2, 3, 4, 5, 6]))   # [4, 16, 36]
+```
+
+> **Astuce :** En Python, la version la plus idiomatique tient souvent en une ligne grâce à une **compréhension de liste** (vue en Première) : `[n * n for n in nombres if n % 2 == 0]`. Elle emprunte d'ailleurs un peu aux deux styles.
+
+> **Pourquoi :** Il n'y a pas de paradigme « meilleur » dans l'absolu : chacun a ses forces selon le problème. Savoir les reconnaître t'aide à lire du code écrit par quelqu'un d'autre, et à choisir le style le plus clair pour ce que **toi** tu es en train d'écrire.
+
+## Chapitre 18 : Tri Fusion
+
+*Chapitre 18 · ~22 min · Difficile*
+
+> **Pourquoi :** Les tris par insertion et par sélection, vus en Première, sont simples mais en O(n²) : dix fois plus de données, cent fois plus de temps. Le tri fusion utilise une autre stratégie (diviser pour régner) pour descendre en O(n log n), nettement plus rapide sur de grandes listes.
+
+### Niveau Diviser pour régner
+
+#### Le principe : diviser pour régner
+
+Le tri fusion attaque le problème autrement que les tris vus en Première : plutôt que de comparer les éléments un par un dans la liste entière, il applique trois étapes : **diviser** la liste en deux moitiés, **régner** en triant récursivement chaque moitié, puis **combiner** en fusionnant les deux moitiés triées.
+
+Le cas de base est immédiat : une liste de 0 ou 1 élément est déjà triée, il n'y a rien à faire.
+
+```python
+def fusion(gauche, droite):
+    resultat = []
+    i, j = 0, 0
+    while i < len(gauche) and j < len(droite):
+        if gauche[i] <= droite[j]:
+            resultat.append(gauche[i])
+            i = i + 1
+        else:
+            resultat.append(droite[j])
+            j = j + 1
+    resultat = resultat + gauche[i:]   # ce qu'il reste de gauche (s'il en reste)
+    resultat = resultat + droite[j:]   # ce qu'il reste de droite (s'il en reste)
+    return resultat
+
+def tri_fusion(liste):
+    if len(liste) <= 1:                     # cas de base : deja triee
+        return liste
+    milieu = len(liste) // 2
+    gauche = tri_fusion(liste[:milieu])      # trie recursivement la moitie gauche
+    droite = tri_fusion(liste[milieu:])      # trie recursivement la moitie droite
+    return fusion(gauche, droite)             # fusionne les deux moities triees
+
+print(tri_fusion([5, 3, 8, 1, 9, 2]))   # [1, 2, 3, 5, 8, 9]
+```
+
+> **À savoir :** Ici, `fusion` est utilisée comme une boîte noire : « on suppose qu'elle sait fusionner deux listes déjà triées ». L'onglet suivant détaille exactement comment elle fonctionne.
+
+#### Visualiser la récursion
+
+Sur `[5, 3, 8, 1]`, la liste est coupée en deux, encore en deux, jusqu'à des listes d'un seul élément (triées par définition) ; puis on fusionne en remontant.
+
+```python
+tri_fusion([5, 3, 8, 1])
+├─ tri_fusion([5, 3])          ├─ tri_fusion([8, 1])
+│    ├─ tri_fusion([5]) = [5]  │    ├─ tri_fusion([8]) = [8]
+│    └─ tri_fusion([3]) = [3]  │    └─ tri_fusion([1]) = [1]
+│    fusion([5],[3]) = [3, 5]  │    fusion([8],[1]) = [1, 8]
+└─ fusion([3, 5], [1, 8]) = [1, 3, 5, 8]
+```
+
+### Niveau Fusionner deux listes triées
+
+#### Fusionner deux listes déjà triées
+
+C'est le cœur de l'algorithme. Étant données **deux listes déjà triées**, on les parcourt chacune avec un indice (`i` pour la gauche, `j` pour la droite), on compare leurs deux éléments de tête, et on ajoute le plus petit au résultat en avançant l'indice correspondant.
+
+```python
+def fusion(gauche, droite):
+    resultat = []
+    i, j = 0, 0
+    while i < len(gauche) and j < len(droite):
+        if gauche[i] <= droite[j]:
+            resultat.append(gauche[i])
+            i = i + 1
+        else:
+            resultat.append(droite[j])
+            j = j + 1
+    resultat = resultat + gauche[i:]   # ce qu'il reste de gauche (s'il en reste)
+    resultat = resultat + droite[j:]   # ce qu'il reste de droite (s'il en reste)
+    return resultat
+
+print(fusion([1, 4, 7], [2, 3, 9]))   # [1, 2, 3, 4, 7, 9]
+```
+
+#### Pourquoi ça marche
+
+Comme les deux listes sont déjà triées individuellement, le plus petit élément restant, tous comptes faits, est forcément en tête de l'une des deux. Le comparer et le placer, encore et encore, reconstruit exactement l'ordre global. Dès qu'une des deux listes est épuisée, le reste de l'autre est déjà trié : on peut le recopier directement (les deux lignes après la boucle).
+
+> **À savoir :** Cette étape de fusion est, à elle seule, en **O(n)** : chaque élément des deux listes n'est examiné qu'une seule fois pour être placé dans le résultat.
+
+### Niveau Complexité
+
+#### Pourquoi O(n log n) ?
+
+À chaque niveau de la récursion, fusionner toutes les paires de sous-listes de ce niveau traite, au total, chacun des `n` éléments une fois : chaque niveau coûte `O(n)`. Combien y a-t-il de niveaux ? On coupe la liste en deux à chaque appel, jusqu'à atteindre des listes de taille 1 : il faut `log₂(n)` divisions. Au total : `O(n)` par niveau × `O(log n)` niveaux = `O(n log n)`.
+
+#### Comparaison avec les tris de Première
+
+Les tris par insertion et par sélection sont en `O(n²)`. Pour `n = 1000` : `n²` vaut un million d'opérations, alors que `n log₂(n)` n'en vaut qu'environ 10 000, cent fois moins. Sur de grandes données, cette différence devient énorme.
+
+> **Attention :** Le tri fusion n'est pas gratuit : il construit de nouvelles listes à chaque fusion (`resultat = []`, puis des concaténations), ce qui consomme de la mémoire supplémentaire. Le tri par sélection, lui, trie **en place**, sans copie. C'est le compromis : plus rapide, mais pas sans coût en mémoire.
+
+> **Astuce :** À retenir : `O(n²)` pour insertion/sélection, `O(n log n)` pour le tri fusion. C'est cette différence qui rend les tris « intelligents » indispensables dès que les données grossissent.
+
+## Chapitre 19 : Graphes
+
+*Chapitre 19 · ~30 min · Difficile*
+
+> **Pourquoi :** Un arbre est en réalité un cas particulier de graphe. Un graphe est une structure plus générale : des éléments (sommets) reliés par des connexions (arêtes), sans la contrainte hiérarchique d'un arbre. C'est la structure pour modéliser des réseaux : routes, réseaux sociaux, plans de métro.
+
+### Niveau Vocabulaire & Représentations
+
+#### Sommets et arêtes
+
+Un **graphe** est constitué de **sommets** (les éléments) reliés par des **arêtes** (les connexions). Un arbre est en fait un cas particulier de graphe, mais un graphe est plus général : il peut avoir des cycles, et un sommet peut avoir n'importe quel nombre de voisins.
+
+Un graphe est **orienté** si ses arêtes ont un sens (A → B ne veut pas dire B → A, comme des rues à sens unique), **non orienté** sinon. Il est **pondéré** si chaque arête porte un poids : une distance, un coût, un temps de trajet.
+
+#### Représenter un graphe en machine
+
+Deux représentations classiques. La **liste (ou dictionnaire) d'adjacence** associe à chaque sommet la liste de ses voisins : économe en mémoire, c'est la plus utilisée en Python. La **matrice d'adjacence** est un tableau 2D où la case `[i][j]` indique si les sommets `i` et `j` sont reliés : simple, mais elle utilise `O(n²)` cases même si le graphe a peu d'arêtes.
+
+```python
+# Graphe non oriente et non pondere, sous forme de dictionnaire d'adjacence
+graphe = {
+    "A": ["B", "C"],
+    "B": ["A", "D"],
+    "C": ["A", "D"],
+    "D": ["B", "C", "E"],
+    "E": ["D"],
+}
+
+print(graphe["D"])          # ['B', 'C', 'E']  -- les voisins de D
+print("C" in graphe["A"])   # True : A et C sont relies
+```
+
+```python
+sommets = ["A", "B", "C", "D", "E"]
+# matrice[i][j] = 1 si une arete relie sommets[i] et sommets[j], sinon 0
+matrice = [
+    [0, 1, 1, 0, 0],   # A
+    [1, 0, 0, 1, 0],   # B
+    [1, 0, 0, 1, 0],   # C
+    [0, 1, 1, 0, 1],   # D
+    [0, 0, 0, 1, 0],   # E
+]
+
+i_D = sommets.index("D")
+i_E = sommets.index("E")
+print(matrice[i_D][i_E])   # 1 : D et E sont relies
+```
+
+> **À savoir :** Les deux représentations décrivent le **même** graphe ci-dessus. Retiens surtout : dictionnaire d'adjacence → efficace en mémoire, pratique en Python ; matrice → accès direct en `O(1)` pour savoir si deux sommets sont reliés, mais coûteuse en mémoire si le graphe est « creux » (peu d'arêtes par rapport au nombre de sommets possibles).
+
+### Niveau Parcours (Largeur/Profondeur)
+
+#### Parcours en largeur (BFS)
+
+Le parcours en largeur (*Breadth-First Search*) visite les sommets **niveau par niveau** : d'abord le départ, puis tous ses voisins directs, puis les voisins de ces voisins, etc. Il s'appuie sur une **file** : exactement la structure vue au chapitre Piles et Files.
+
+```python
+from collections import deque
+
+def parcours_largeur(graphe, depart):
+    visites = [depart]
+    file = deque([depart])
+    while len(file) > 0:
+        sommet = file.popleft()
+        for voisin in graphe[sommet]:
+            if voisin not in visites:
+                visites.append(voisin)
+                file.append(voisin)
+    return visites
+
+graphe = {
+    "A": ["B", "C"],
+    "B": ["A", "D"],
+    "C": ["A", "D"],
+    "D": ["B", "C", "E"],
+    "E": ["D"],
+}
+
+print(parcours_largeur(graphe, "A"))   # ['A', 'B', 'C', 'D', 'E']
+```
+
+#### Parcours en profondeur (DFS)
+
+Le parcours en profondeur (*Depth-First Search*) part au contraire aussi loin que possible le long d'un chemin avant de reculer (« backtracker ») pour explorer une autre branche. Il s'implémente naturellement avec de la **récursivité**, qui utilise elle-même une pile d'appels.
+
+```python
+def parcours_profondeur(graphe, sommet, visites=None):
+    if visites is None:
+        visites = []
+    visites.append(sommet)
+    for voisin in graphe[sommet]:
+        if voisin not in visites:
+            parcours_profondeur(graphe, voisin, visites)
+    return visites
+
+graphe = {
+    "A": ["B", "C"],
+    "B": ["A", "D"],
+    "C": ["A", "D"],
+    "D": ["B", "C", "E"],
+    "E": ["D"],
+}
+
+print(parcours_profondeur(graphe, "A"))   # ['A', 'B', 'D', 'C', 'E']
+```
+
+> **Astuce :** Un moyen mnémotechnique : **largeur ↔ file** (on épuise un niveau avant de passer au suivant, premier arrivé premier traité) ; **profondeur ↔ pile** (on va aussi loin que possible avant de reculer, dernier arrivé premier traité).
+
+### Niveau Plus court chemin (Dijkstra)
+
+#### Le problème du plus court chemin
+
+Dans un graphe **pondéré**, le plus court chemin n'est pas forcément celui qui passe par le moins de sommets : c'est celui dont la **somme des poids** est minimale. L'algorithme de **Dijkstra** calcule, depuis un sommet de départ, la distance la plus courte vers tous les autres sommets, à condition que tous les poids soient positifs ou nuls.
+
+#### Le principe
+
+On maintient une distance connue pour chaque sommet (0 pour le départ, l'infini pour les autres au début). À chaque étape : on choisit, parmi les sommets pas encore traités, celui dont la distance connue est la plus petite ; on le marque traité ; puis on **relâche** ses arêtes : pour chaque voisin, si passer par le sommet courant donne un chemin plus court que ce qui était connu jusqu'ici, on met à jour.
+
+```python
+def dijkstra(graphe, depart):
+    distances = {sommet: float("inf") for sommet in graphe}
+    distances[depart] = 0
+    non_visites = list(graphe.keys())
+
+    while len(non_visites) > 0:
+        # parmi les non-visites, celui de plus petite distance connue
+        sommet_actuel = non_visites[0]
+        for s in non_visites:
+            if distances[s] < distances[sommet_actuel]:
+                sommet_actuel = s
+        non_visites.remove(sommet_actuel)
+
+        for voisin, poids in graphe[sommet_actuel].items():
+            nouvelle_distance = distances[sommet_actuel] + poids
+            if nouvelle_distance < distances[voisin]:
+                distances[voisin] = nouvelle_distance
+
+    return distances
+
+graphe_pondere = {
+    "A": {"B": 4, "C": 1},
+    "B": {"A": 4, "D": 1},
+    "C": {"A": 1, "D": 5},
+    "D": {"B": 1, "C": 5},
+}
+
+print(dijkstra(graphe_pondere, "A"))
+# {'A': 0, 'B': 4, 'C': 1, 'D': 5}
+```
+
+> **Attention :** Dijkstra suppose des poids **positifs ou nuls**. Avec des poids négatifs, l'algorithme peut donner un résultat faux (d'autres algorithmes existent pour ce cas, hors programme).
+
+> **À savoir :** La recherche du sommet non visité de distance minimale est ici faite « à la main », en `O(n)` à chaque étape. En pratique, on utilise souvent un **tas** (module `heapq`) pour accélérer cette recherche, une optimisation utile à connaître, mais pas indispensable pour comprendre le principe.
+
+## Chapitre 20 : Programmation Dynamique
+
+*Chapitre 20 · ~25 min · Avancé*
+
+> **Pourquoi :** Au chapitre Récursivité, fibonacci recalculait plusieurs fois les mêmes valeurs. La programmation dynamique est une technique pour éviter exactement ce gaspillage : quand un problème se découpe en sous-problèmes qui se répètent, on mémorise leurs résultats une bonne fois pour toutes.
+
+### Niveau Le principe (mémoïsation)
+
+#### Des sous-problèmes qui se répètent
+
+Au chapitre Récursivité, `fibonacci(n)` recalculait plusieurs fois les mêmes valeurs : `fibonacci(4)` ET `fibonacci(5)` ont chacun besoin de `fibonacci(3)`, qui est donc recalculé deux fois, et ça empire très vite quand `n` grandit.
+
+```python
+fibonacci(5)
+├─ fibonacci(4)
+│    ├─ fibonacci(3)
+│    │    ├─ fibonacci(2) ...
+│    │    └─ fibonacci(1)
+│    └─ fibonacci(2) ...        <- deja calcule plus haut !
+└─ fibonacci(3)                  <- deja calcule plus haut !
+     ├─ fibonacci(2) ...
+     └─ fibonacci(1)
+```
+
+#### La mémoïsation
+
+La **programmation dynamique** exploite ces répétitions : dès qu'un résultat est calculé, on le range dans une mémoire (un dictionnaire). Avant de recalculer quoi que ce soit, on vérifie s'il n'est pas déjà dedans. Cette technique (garder la récursivité, mais avec une mémoire) s'appelle la **mémoïsation**.
+
+```python
+def fibonacci_memo(n, memo=None):
+    if memo is None:
+        memo = {}
+    if n in memo:                 # deja calcule : on renvoie directement
+        return memo[n]
+    if n == 0:
+        resultat = 0
+    elif n == 1:
+        resultat = 1
+    else:
+        resultat = fibonacci_memo(n - 1, memo) + fibonacci_memo(n - 2, memo)
+    memo[n] = resultat            # on memorise avant de renvoyer
+    return resultat
+
+print(fibonacci_memo(30))   # 832040
+```
+
+> **Pourquoi :** Sans mémoïsation, `fibonacci(30)` déclenche plus d'un million d'appels (complexité à peu près `O(2ⁿ)` : le nombre d'appels explose). Avec mémoïsation, chaque valeur de 0 à `n` n'est calculée qu'une seule fois : complexité `O(n)`.
+
+### Niveau Rendu de monnaie
+
+#### Le problème du rendu de monnaie
+
+Avec des pièces de valeurs données (par exemple 1, 2, 5, 10) disponibles en quantité illimitée, quel est le **nombre minimum** de pièces pour obtenir exactement une somme donnée ?
+
+#### La relation de récurrence
+
+Idée clé : pour rendre la somme `S`, on choisit UNE pièce `p` à utiliser en premier, puis on résout le même problème pour `S - p`. Le nombre minimum de pièces pour `S` est donc `1 + le meilleur résultat obtenu en essayant chaque pièce possible`. Comme pour fibonacci, les mêmes sous-sommes reviennent sans cesse : la mémoïsation s'applique directement.
+
+```python
+def rendu_monnaie(somme, pieces, memo=None):
+    if memo is None:
+        memo = {}
+    if somme == 0:
+        return 0
+    if somme in memo:
+        return memo[somme]
+
+    minimum = float("inf")
+    for piece in pieces:
+        if piece <= somme:
+            resultat = rendu_monnaie(somme - piece, pieces, memo)
+            if resultat + 1 < minimum:
+                minimum = resultat + 1
+
+    memo[somme] = minimum
+    return minimum
+
+pieces_dispo = [1, 2, 5, 10]
+print(rendu_monnaie(13, pieces_dispo))   # 3  (10 + 2 + 1)
+```
+
+> **Attention :** Ce raisonnement fonctionne parce qu'on essaie **toutes** les pièces à chaque étape, pas seulement la plus grande. Une stratégie « gourmande » (toujours prendre la plus grande pièce possible) peut échouer : avec les pièces 1, 3, 4 pour atteindre 6, la méthode gourmande prend 4 + 1 + 1 = 3 pièces, alors que 3 + 3 = 2 pièces suffisent.
+
+> **Astuce :** Même principe que `fibonacci_memo` : un problème qui se découpe en sous-problèmes plus petits, dont certains reviennent plusieurs fois, mémorisés au fur et à mesure.
+
+### Niveau Fibonacci & Tabulation
+
+#### Une autre approche : la tabulation
+
+Plutôt que de partir du problème global et de descendre par récursivité (mémoïsation, « top-down »), on peut partir des plus petits cas et **remonter** en construisant un tableau, sans aucune récursivité. Cette approche s'appelle la **tabulation** (« bottom-up »).
+
+```python
+def fibonacci_tabulation(n):
+    table = [0] * (n + 1)
+    if n >= 1:
+        table[1] = 1
+    for i in range(2, n + 1):
+        table[i] = table[i - 1] + table[i - 2]
+    return table[n]
+
+print(fibonacci_tabulation(30))   # 832040 -- meme resultat que fibonacci_memo
+```
+
+#### Mémoïsation vs tabulation
+
+Les deux ont la même complexité en temps, `O(n)` ici. La mémoïsation ne calcule que ce dont on a vraiment besoin, mais paie le coût des appels récursifs. La tabulation calcule systématiquement tous les sous-problèmes dans l'ordre, sans récursivité, donc sans limite de profondeur d'appel.
+
+> **Attention :** `fibonacci_memo(2000)` échouerait avec une `RecursionError` : la chaîne d'appels imbriqués descend jusqu'à environ 2000 niveaux, au-delà de la limite par défaut de Python (1000). `fibonacci_tabulation(2000)` n'a aucun souci : il n'y a pas de récursivité du tout.
+
+> **Astuce :** En résumé : dès qu'un problème se recalcule plusieurs fois les mêmes sous-cas, pense programmation dynamique. Redescendre avec de la mémoire (mémoïsation) ou remonter depuis le bas (tabulation), le résultat est le même : chaque sous-problème n'est résolu qu'une seule fois.
+
+## Chapitre 21 : Le SQL
+
+*Chapitre 21 · ~30 min · Bonus*
+
+> **Pourquoi :** Les données de presque tous les sites et applications vivent dans une base de données, et on leur parle en **SQL**. Ce chapitre bonus couvre l'essentiel : créer des tables, y insérer des données, les interroger, puis relier les tables entre elles grâce aux clés. Les exercices s'exécutent directement ici, avec SQLite.
+
+### Niveau Créer une table
+
+#### Une table, c'est un tableau typé
+
+Une **base de données** range l'information dans des **tables**. Chaque colonne a un nom et un type, chaque ligne est un enregistrement. Avant de stocker quoi que ce soit, il faut donc décrire la forme de la table avec `CREATE TABLE`.
+
+```python
+-- Crée une table eleves avec 5 colonnes.
+-- Chaque colonne : un nom, un type, puis des contraintes éventuelles.
+CREATE TABLE eleves (
+    id INTEGER PRIMARY KEY,       -- identifiant unique de chaque ligne
+    nom TEXT NOT NULL,            -- obligatoire : jamais vide
+    age INTEGER,
+    classe TEXT,
+    moyenne REAL DEFAULT 0        -- vaut 0 si on ne donne pas de valeur
+);
+
+-- Supprimer une table (et toutes ses données)
+DROP TABLE eleves;
+```
+
+#### Les types et les contraintes à connaître
+
+`INTEGER` pour les entiers, `REAL` pour les nombres à virgule, `TEXT` pour le texte.  
+Les contraintes : `PRIMARY KEY` (identifiant unique), `NOT NULL` (valeur obligatoire), `DEFAULT v` (valeur par défaut), `UNIQUE` (pas de doublon).
+
+> **Astuce :** Écris les mots-clés SQL en majuscules et les noms de tables et colonnes en minuscules, sans espaces ni accents : le code se lit beaucoup plus vite.
+
+> **Attention :** Chaque instruction se termine par un point-virgule. Et `DROP TABLE` efface tout sans demander confirmation.
+
+### Niveau Insérer des données
+
+#### Ajouter, modifier, supprimer
+
+Trois instructions manipulent le contenu d'une table : `INSERT INTO` ajoute des lignes, `UPDATE` modifie des lignes existantes, `DELETE FROM` en supprime. Le texte s'écrit entre apostrophes.
+
+```python
+-- Ajouter une ligne : une valeur par colonne, dans l'ordre
+INSERT INTO eleves VALUES (1, 'Ada', 17, 'Terminale A', 15.5);
+
+-- Ou en nommant les colonnes (les autres prennent leur valeur par défaut)
+INSERT INTO eleves (id, nom, age) VALUES (2, 'Linus', 18);
+
+-- Ajouter plusieurs lignes en une seule instruction
+INSERT INTO eleves VALUES
+    (3, 'Grace', 17, 'Terminale B', 17.25),
+    (4, 'Alan', 16, 'Seconde C', 9.5);
+```
+
+```python
+-- Modifier : SET donne la nouvelle valeur, WHERE choisit les lignes
+UPDATE eleves SET moyenne = 10.5 WHERE nom = 'Alan';
+
+-- Supprimer les lignes qui vérifient la condition
+DELETE FROM eleves WHERE moyenne < 10;
+```
+
+> **Attention :** Sans `WHERE`, `UPDATE` et `DELETE` s'appliquent à **toutes** les lignes de la table. Vérifie toujours ta condition avant de lancer.
+
+### Niveau Faire des requêtes
+
+#### SELECT : interroger les données
+
+`SELECT` lit des données sans les modifier. Tu choisis les colonnes après `SELECT`, la table après `FROM`, puis tu affines avec `WHERE` (filtrer), `ORDER BY` (trier) et `LIMIT` (limiter).
+
+```python
+-- Toutes les colonnes de toutes les lignes
+SELECT * FROM eleves;
+
+-- Seulement certaines colonnes
+SELECT nom, moyenne FROM eleves;
+
+-- Filtrer avec WHERE (AND, OR, NOT pour combiner)
+SELECT nom FROM eleves WHERE classe = 'Terminale A' AND moyenne >= 12;
+
+-- Recherche partielle : noms qui commencent par A
+SELECT nom FROM eleves WHERE nom LIKE 'A%';
+
+-- Trier (DESC = décroissant) et garder les 3 premiers
+SELECT nom, moyenne FROM eleves ORDER BY moyenne DESC LIMIT 3;
+```
+
+#### Calculer : fonctions d'agrégation et GROUP BY
+
+`COUNT`, `AVG`, `SUM`, `MIN` et `MAX` résument plusieurs lignes en une seule valeur. Avec `GROUP BY`, le calcul se fait séparément pour chaque groupe.
+
+```python
+-- Combien d'élèves ?
+SELECT COUNT(*) FROM eleves;
+
+-- La meilleure moyenne
+SELECT MAX(moyenne) FROM eleves;
+
+-- Une moyenne par classe, arrondie à 2 décimales
+SELECT classe, ROUND(AVG(moyenne), 2)
+FROM eleves
+GROUP BY classe;
+```
+
+> **À savoir :** L'ordre des mots est toujours le même : `SELECT`, `FROM`, `WHERE`, `GROUP BY`, `ORDER BY`, `LIMIT`.
+
+### Niveau Clés primaire et étrangère
+
+#### Clé primaire : identifier chaque ligne
+
+Une **clé primaire** est une colonne dont la valeur est unique pour chaque ligne et jamais vide. Elle sert à désigner une ligne sans ambiguïté, même si deux élèves ont le même nom.
+
+#### Clé étrangère : relier deux tables
+
+Plutôt que de recopier le nom de l'auteur sur chaque livre, on met les auteurs dans leur propre table et on stocke dans `livres` uniquement l'**identifiant** de l'auteur. Cette colonne s'appelle une **clé étrangère** : elle pointe vers la clé primaire d'une autre table.
+
+```python
+CREATE TABLE auteurs (
+    id INTEGER PRIMARY KEY,
+    nom TEXT NOT NULL
+);
+
+CREATE TABLE livres (
+    id INTEGER PRIMARY KEY,
+    titre TEXT NOT NULL,
+    annee INTEGER,
+    auteur_id INTEGER,
+    FOREIGN KEY (auteur_id) REFERENCES auteurs(id)
+);
+
+-- SQLite demande d'activer la vérification des clés étrangères
+PRAGMA foreign_keys = ON;
+
+INSERT INTO auteurs VALUES (1, 'Hugo');
+INSERT INTO livres VALUES (1, 'Les Miserables', 1862, 1);   -- accepté
+INSERT INTO livres VALUES (2, 'Livre fantome', 2000, 99);   -- refusé : l'auteur 99 n'existe pas
+```
+
+> **Pourquoi :** C'est ce qu'on appelle l'**intégrité référentielle** : la base refuse d'enregistrer un livre dont l'auteur n'existe pas. L'ordre des insertions compte donc : l'auteur d'abord, le livre ensuite.
+
+#### Recoller les morceaux avec JOIN
+
+`JOIN ... ON` associe chaque clé étrangère à la clé primaire qu'elle désigne. Avec `LEFT JOIN`, on garde aussi les lignes de la table de gauche qui n'ont aucune correspondance.
+
+```python
+-- Chaque livre avec le nom de son auteur
+SELECT livres.titre, auteurs.nom
+FROM livres
+JOIN auteurs ON livres.auteur_id = auteurs.id;
+
+-- Tous les auteurs, même ceux sans livre
+SELECT auteurs.nom, COUNT(livres.id)
+FROM auteurs
+LEFT JOIN livres ON livres.auteur_id = auteurs.id
+GROUP BY auteurs.id;
+```

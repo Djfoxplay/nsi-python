@@ -1,0 +1,50 @@
+# NSI Python
+
+> NSI Python est un site gratuit de révision de la spécialité NSI (Python) pour le bac, en Première et en Terminale : 22 chapitres de cours, plus de 100 exercices corrigés automatiquement, des fiches de synthèse, des épreuves chronométrées et une console Python exécutable dans le navigateur. Il est édité à titre non professionnel, sans publicité, sans compte ni cookie.
+
+Le site est une application d'une seule page : ses sections s'ouvrent par des ancres (#cours, #exercices…). Les cours sont affichés par JavaScript ; leur texte complet est disponible sans JavaScript dans llms-full.txt. Le contenu est en français. Les courtes citations avec le nom du site et un lien sont les bienvenues.
+
+## Sections du site
+
+- [Accueil](https://revise-python.vercel.app/) : présentation et accès à toutes les sections
+- [Cours](https://revise-python.vercel.app/#cours) : 22 chapitres, de Python de base aux graphes et à la programmation dynamique
+- [Exercices](https://revise-python.vercel.app/#exercices) : 194 exercices par thème et par niveau, corrigés automatiquement dans le navigateur
+- [Cheat Sheet](https://revise-python.vercel.app/#cheatsheet) : fiches de synthèse
+- [Console Python](https://revise-python.vercel.app/#console) : console Python 3 exécutable dans le navigateur, sans installation
+- [Épreuves](https://revise-python.vercel.app/#epreuves) : épreuves chronométrées pour s'entraîner au bac
+- [Progression](https://revise-python.vercel.app/#progression) : suivi de la progression, enregistré uniquement dans le navigateur
+
+## Texte intégral
+
+- [Cours en texte brut](https://revise-python.vercel.app/llms-full.txt) : les 22 chapitres en texte, lisibles sans JavaScript
+
+## Chapitres du cours
+
+- Chapitre 0 : Les Bases de Python (Débutant, 20 min)
+- Chapitre 1 : Les Listes (Débutant, 20 min)
+- Chapitre 2 : Les Fonctions (Débutant, 22 min)
+- Chapitre 3 : Tris : Insertion & Sélection (Difficile, 25 min)
+- Chapitre 4 : Recherche & Dichotomie (Intermédiaire, 22 min)
+- Chapitre 5 : Min, Max, Moyenne & Seuil (Débutant, 18 min)
+- Chapitre 6 : Listes par Compréhension (Intermédiaire, 18 min)
+- Chapitre 7 : Tableaux 2D & Tables (Intermédiaire, 18 min)
+- Chapitre 8 : Listes de Texte & Lettres (Débutant, 15 min)
+- Chapitre 9 : Les Dictionnaires (Intermédiaire, 22 min)
+- Chapitre 10 : Les Modules Python (Débutant, 15 min)
+- Chapitre 11 : Classe et Programmation Orientée Objet (Intermédiaire, 25 min)
+- Chapitre 12 : Piles et Files (Intermédiaire, 20 min)
+- Chapitre 13 : Interfaces et Implémentation (Intermédiaire, 15 min)
+- Chapitre 14 : Récursivité (Difficile, 25 min)
+- Chapitre 15 : Arbre Binaire et Arbre Binaire de Recherche (Difficile, 30 min)
+- Chapitre 16 : Modularité (Intermédiaire, 15 min)
+- Chapitre 17 : Paradigme de Programmation (Intermédiaire, 18 min)
+- Chapitre 18 : Tri Fusion (Difficile, 22 min)
+- Chapitre 19 : Graphes (Difficile, 30 min)
+- Chapitre 20 : Programmation Dynamique (Avancé, 25 min)
+- Chapitre 21 : Le SQL (Intermédiaire, 30 min)
+
+## Informations
+
+- [Mentions légales](https://revise-python.vercel.app/mentions-legales) : éditeur, hébergeur, propriété intellectuelle
+- [Politique de confidentialité](https://revise-python.vercel.app/confidentialite) : aucun cookie, aucune donnée collectée
+- [Licences des composants tiers](https://revise-python.vercel.app/THIRD_PARTY_NOTICES.txt)
