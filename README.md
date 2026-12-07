@@ -1,6 +1,6 @@
 # NSI Python : révisions Terminale
 
-Site statique (aucune dépendance à installer) hébergé sur Vercel : https://revise-python.vercel.app/
+Site statique (aucune dépendance à installer) hébergé sur Vercel : https://nsi-python.vercel.app/
 
 ## Structure du projet
 
