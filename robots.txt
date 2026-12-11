@@ -1,6 +1,0 @@
-# Les moteurs de recherche et les assistants IA peuvent lire tout le site.
-# Description du site pour les IA : /llms.txt. Cours en texte brut (sans JavaScript) : /llms-full.txt.
-User-agent: *
-Allow: /
-
-Sitemap: https://revise-python.vercel.app/sitemap.xml
