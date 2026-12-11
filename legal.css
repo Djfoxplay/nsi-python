@@ -1,0 +1,82 @@
+/* Pages légales (mentions légales, confidentialité) : même identité visuelle que le site, sans dépendre de style.css */
+:root { --bg: #0d0d0f; --surface: #16161a; --surface-2: #1e1e24; --text: #f0eff4; --muted: #a0a0b0;
+  --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.16);
+  --accent: #7c6ef7; --accent2: #c084fc; --accent4: #fb923c; --focus: #c084fc;
+  --font-display: 'Bricolage Grotesque', 'Helvetica Neue', sans-serif; --font-body: 'Geist', 'Helvetica Neue', sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+* { box-sizing: border-box; margin: 0; }
+html { color-scheme: dark; scroll-padding-top: 24px; }
+body { min-height: 100vh; min-height: 100dvh; padding: 0 24px 48px;
+  background: radial-gradient(900px 500px at 12% 0%, rgba(124,110,247,.16), transparent 60%), radial-gradient(800px 500px at 100% 100%, rgba(251,146,60,.10), transparent 60%), var(--bg);
+  color: var(--text); font-family: var(--font-body); font-size: 1rem; line-height: 1.7; }
+
+/* Lien d'évitement : visible seulement au clavier */
+.skip { position: absolute; left: 16px; top: -64px; z-index: 10; padding: 10px 16px; border-radius: 10px; background: var(--text); color: #0d0d0f; font-weight: 600; text-decoration: none; }
+.skip:focus { top: 16px; }
+
+.lg-top, .lg, .lg-foot { width: min(820px, 100%); margin-inline: auto; }
+.lg-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 28px 0 8px; }
+.lg-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-family: var(--font-display); font-weight: 800; text-decoration: none; }
+.lg-brand img { width: 36px; height: 36px; border-radius: 8px; }
+.lg-brand span { color: var(--muted); font-weight: 500; }
+.lg-back { color: var(--text); font-size: .95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border-strong); }
+.lg-back:hover { text-decoration-color: var(--accent2); }
+
+.lg { padding-top: 32px; }
+.lg h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 6vw, 3.2rem); letter-spacing: -.04em; line-height: 1.05; }
+.lg-meta { margin-top: 10px; color: var(--muted); font-family: var(--font-mono); font-size: .8rem; letter-spacing: .04em; }
+.lg h2 { margin: 44px 0 12px; padding-top: 28px; border-top: 1px solid var(--border); font-family: var(--font-display); font-weight: 700; font-size: clamp(1.3rem, 3.6vw, 1.7rem); letter-spacing: -.025em; line-height: 1.2; }
+.lg h3 { margin: 26px 0 8px; font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; letter-spacing: -.01em; }
+.lg p, .lg ul, .lg ol, .lg dl, .lg .lg-table { margin-top: 12px; max-width: 70ch; }
+.lg .lg-table { max-width: none; }
+.lg ul, .lg ol { padding-left: 1.3em; }
+.lg li { margin-top: 6px; }
+.lg a { color: var(--accent2); text-underline-offset: 3px; }
+.lg a:hover { color: #e0b5ff; }
+.lg strong { font-weight: 600; }
+.lg code { font-family: var(--font-mono); font-size: .86em; background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+
+/* Sommaire */
+.lg-toc { margin-top: 28px; padding: 18px 22px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.lg-toc ol { margin-top: 0; columns: 2 240px; column-gap: 32px; }
+.lg-toc li { margin-top: 4px; break-inside: avoid; }
+
+/* Encadré « En bref » */
+.lg-box { margin-top: 32px; padding: 20px 24px 22px; border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: 14px; background: var(--surface); }
+.lg-box h2 { margin: 0 0 4px; padding: 0; border: 0; font-size: 1.15rem; }
+
+/* Tableaux : défilent sur leur propre bloc, jamais sur toute la page */
+.lg-table { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.lg-table:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.lg table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: .92rem; line-height: 1.5; }
+.lg caption { padding: 12px 16px; text-align: left; color: var(--muted); font-size: .85rem; }
+.lg th, .lg td { padding: 11px 16px; text-align: left; vertical-align: top; border-top: 1px solid var(--border); }
+.lg th { color: var(--muted); font-family: var(--font-mono); font-size: .72rem; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; }
+.lg tbody th { color: var(--text); font-family: var(--font-body); font-size: .92rem; letter-spacing: 0; text-transform: none; font-weight: 600; }
+
+/* Liste de définitions (hébergeur) */
+.lg dl { display: grid; grid-template-columns: minmax(130px, 200px) 1fr; gap: 8px 20px; }
+.lg dt { color: var(--muted); font-weight: 600; }
+.lg dd { margin: 0; }
+@media (max-width: 560px) { .lg dl { grid-template-columns: 1fr; gap: 0; } .lg dd { margin-bottom: 12px; } }
+
+/* Champs à compléter par l'éditeur : volontairement très visibles */
+mark.todo { padding: 1px 8px; border-radius: 6px; background: #fbbf24; color: #1a1300; font-weight: 600; }
+
+.lg-foot { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; color: var(--muted); font-size: .9rem; }
+.lg-foot ul { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; padding: 0; }
+.lg-foot a { color: var(--text); text-underline-offset: 3px; }
+.lg-foot a[aria-current="page"] { color: var(--accent2); text-decoration: none; font-weight: 600; }
+
+a:focus-visible, .skip:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+
+/* Impression : fond blanc, texte noir, liens lisibles */
+@media print {
+  body { background: #fff; color: #000; padding: 0; }
+  .skip, .lg-back, .lg-toc { display: none; }
+  .lg h1, .lg h2, .lg h3 { color: #000; }
+  .lg a, .lg-foot a { color: #000; text-decoration: underline; }
+  .lg-box, .lg-table { background: none; border-color: #999; }
+  .lg code { background: none; border-color: #999; }
+  mark.todo { background: none; color: #000; border: 1px solid #000; }
+}
