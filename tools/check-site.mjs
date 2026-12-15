@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Vérifications statiques du site « NSI Python — Révisions Terminale ».
+// Vérifications statiques du site « NSI Python : révisions Terminale ».
 // Aucune dépendance, aucun réseau : `node tools/check-site.mjs`
 // Code de sortie 1 s'il y a au moins un ECHEC (pratique avant un déploiement).
 //
@@ -7,10 +7,10 @@
 //   1. syntaxe de tous les fichiers JS ; JSON valides (vercel.json, manifest)
 //   2. ressources locales des pages HTML et du CSS (scripts, styles, images, polices, icônes)
 //   3. précache du service worker : chaque fichier listé existe
-//   4. un seul domaine *.vercel.app (canonical, Open Graph, sitemap, robots, README, llms.txt)
+//   4. un seul domaine *.vercel.app (canonical, Open Graph, sitemap, robots, README, llms*.txt, pages légales, licences, build-llms.mjs)
 //   5. contrat entre app.js et features.js (fonctions globales dont features.js dépend)
 //   6. boutons data-click : la fonction appelée existe ; icônes #i-… définies ; ids HTML uniques
-//   7. cours : chapitres ↔ LESSONS, liens openLesson('…') valides
+//   7. cours : chapitres ↔ LESSONS, liens openLesson('…') valides, « N chapitres » écrits à la main = CHAPTERS
 //   8. exercices : ids uniques, niveaux/thèmes valides, tests présents, nom de fonction connu de l'élève,
 //      réponses décimales dont l'énoncé précise l'arrondi
 
@@ -94,10 +94,10 @@ for (const nom of ['PRECACHE', 'PYODIDE_FILES']) {
 
 // ---- 4. cohérence du domaine ----
 titre('4. Domaine unique');
-const sources = ['index.html', 'sitemap.xml', 'robots.txt', 'README.md', 'llms.txt', 'manifest.webmanifest', '404.html',
-  'mentions-legales.html', 'confidentialite.html'].filter(f => existsSync(join(RACINE, f)));
+const sources = ['index.html', 'sitemap.xml', 'robots.txt', 'README.md', 'llms.txt', 'llms-full.txt', 'manifest.webmanifest', '404.html',
+  'mentions-legales.html', 'confidentialite.html', 'THIRD_PARTY_NOTICES.txt', 'tools/build-llms.mjs'].filter(f => existsSync(join(RACINE, f)));
 const domaines = new Map();
-for (const f of sources) for (const m of lire(f).matchAll(/https?:\/\/([a-z0-9-]+\.vercel\.app)/gi)) {
+for (const f of sources) for (const m of lire(f).matchAll(/https?:\/\/([a-z0-9.-]+\.vercel\.app)/gi)) {
   domaines.set(m[1], [...(domaines.get(m[1]) || []), f]);
 }
 if (domaines.size <= 1) ok(`un seul domaine utilisé : ${[...domaines.keys()][0] || '(aucun)'}`);
@@ -111,7 +111,7 @@ canonical && canonical === ogUrl ? ok('canonical = og:url') : ko(`canonical (${c
 titre('5. Contrat entre app.js et features.js');
 const app = lire('app.js'), features = lire('features.js');
 const defini = (nom, texte) => new RegExp(`(function\\s+${nom}\\b|window\\.${nom}\\s*=|\\b(?:const|let|var)\\s+${nom}\\b|\\b${nom}\\s*=\\s*(?:async\\s*)?(?:function|\\())`).test(texte);
-const dependances = ['loadState', 'saveState', 'openLesson', 'validateExercise', 'refreshCM', 'cmInstances', 'navTo', 'CHAPTERS']
+const dependances = ['loadState', 'saveState', 'openLesson', 'validateExercise', 'refreshCM', 'cmInstances', 'navTo', 'CHAPTERS', 'STORAGE_PREFIX']
   .filter(n => new RegExp(`\\b${n}\\b`).test(features));
 const absentes = dependances.filter(n => !defini(n, app));
 absentes.length ? ko('features.js utilise des globales qui ne sont plus définies dans app.js : ' + absentes.join(', '))
@@ -153,6 +153,12 @@ new Set(idsChap).size === idsChap.length ? ok(`${idsChap.length} chapitres, ids 
 const sansCours = idsChap.filter(i => !LESSONS[i]), orphelins = Object.keys(LESSONS).filter(i => !idsChap.includes(i));
 sansCours.length ? ko('chapitres sans contenu dans LESSONS : ' + sansCours.join(', ')) : ok('chaque chapitre a son contenu');
 orphelins.length ? attention('contenus de LESSONS absents de la liste des chapitres : ' + orphelins.join(', ')) : ok('aucun cours orphelin');
+// Les « N chapitres » écrits à la main (noscript, données structurées, compteur de repli, README) doivent suivre CHAPTERS
+const mentionsNb = [...index.matchAll(/(\d+) chapitres/g), ...lire('README.md').matchAll(/(\d+) chapitres/g)].map(m => Number(m[1]));
+const repliNb = Number((index.match(/id="cours-total">(\d+)</) || [])[1]);
+const fauxNb = [...new Set([...mentionsNb, repliNb])].filter(n => n !== idsChap.length);
+fauxNb.length ? ko(`nombre de chapitres écrit à la main ≠ ${idsChap.length} (CHAPTERS) : ${fauxNb.map(n => Number.isNaN(n) ? '#cours-total introuvable' : n).join(', ')}`)
+              : ok(`les mentions « ${idsChap.length} chapitres » (index.html, README) suivent CHAPTERS`);
 const liens = new Set();
 for (const m of texteJs.matchAll(/openLesson\(\\?['"]([a-z0-9_-]+)\\?['"]\)/g)) liens.add(m[1]);
 const liensCasses = [...liens].filter(i => !LESSONS[i] && !idsChap.includes(i));

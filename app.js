@@ -80,9 +80,10 @@ window.EPREUVES = EPR; // lues par features.js (mode épreuve)
       '<div class="hint-box" id="hint-' + id + '"><strong>Indice :</strong> ' + md(hi) + '</div><div class="solution-box" id="solution-' + id + '"><span class="solution-label">Solution</span><pre>' + esc(so) + '</pre></div>';
     grid.appendChild(c);
   });
-  const statExos = document.getElementById('stat-exos');
-  if (statExos) { const n = Math.floor(BANK.length / 10) * 10; statExos.dataset.count = n; statExos.textContent = '+' + n; }
   const cards = [...grid.querySelectorAll('.exercise-card')], themes = Object.keys(T).filter(k => cards.some(c => c.dataset.theme === k));
+  // Compteur de l'accueil : toutes les cartes (celles écrites dans index.html + la banque), arrondies à la dizaine
+  const statExos = document.getElementById('stat-exos');
+  if (statExos) { const n = Math.floor(cards.length / 10) * 10; statExos.dataset.count = n; statExos.textContent = '+' + n; }
   grid.textContent = '';
   themes.forEach(k => {
     const sec = document.createElement('section'); sec.className = 'exo-theme'; sec.dataset.theme = k;
@@ -131,133 +132,35 @@ window.EPREUVES = EPR; // lues par features.js (mode épreuve)
 
 
 // CHAPITRES : SOURCE UNIQUE DES CARTES 
-// Avant, les 11 cartes de cours étaient recopiées à l'identique dans la
-// section Accueil ET dans la section Cours (avec juste une description plus
-// courte côté Cours). Un seul tableau ici, une fonction de rendu, et les deux
-// grilles sont générées à partir de la même source : plus de copier-coller à
-// maintenir à deux endroits.
+// Source unique des chapitres : le carrousel des cours, la liste latérale du lecteur de chapitre et
+// les compteurs de chapitres se construisent tous à partir de ce tableau. Pour ajouter un chapitre :
+// une entrée ici et une entrée dans LESSONS (lessons.js), rien d'autre à recompter à la main.
 const CHAPTERS = [
-  { id: "bases", icon: "<svg class=ico aria-hidden=true><use href=#i-sprout></use></svg>", level: "debutant", levelLabel: "Débutant", title: "Les Bases de Python", chapterNum: 0, borderTint: "rgba(52,211,153,0.3)", homeDesc: "Tu n'as jamais codé ? Commence ici : variables, conditions, boucles expliquées pas à pas.", coursDesc: "Variables, conditions et boucles pour débuter." },
-  { id: "listes", icon: "<svg class=ico aria-hidden=true><use href=#i-clipboard-list></use></svg>", level: "debutant", levelLabel: "Débutant", title: "Les Listes", chapterNum: 1, homeDesc: "Créer, parcourir et manipuler une liste. La base de tout en Python.", coursDesc: "Créer, parcourir et manipuler une liste." },
-  { id: "fonctions", icon: "<svg class=ico aria-hidden=true><use href=#i-wrench></use></svg>", iconClass: "purple", accentClass: "purple-accent", level: "debutant", levelLabel: "Débutant", title: "Les Fonctions", chapterNum: 2, homeDesc: "Comprendre <code>def</code>, les paramètres et le <code>return</code>.", coursDesc: "<code>def</code>, paramètres, <code>return</code>." },
-  { id: "tri", icon: "<svg class=ico aria-hidden=true><use href=#i-shuffle></use></svg>", iconClass: "green", accentClass: "green-accent", level: "difficile", levelLabel: "Difficile", title: "Tris : Insertion & Sélection", coursTitle: "Tris", chapterNum: 3, homeDesc: "Comprendre les deux algorithmes de tri vus en classe, étape par étape.", coursDesc: "Insertion & Sélection." },
-  { id: "recherche", icon: "<svg class=ico aria-hidden=true><use href=#i-search></use></svg>", iconClass: "orange", accentClass: "orange-accent", level: "intermediaire", levelLabel: "Intermédiaire", title: "Recherche & Dichotomie", chapterNum: 4, homeDesc: "Recherche séquentielle vs recherche dichotomique. La différence en complexité.", coursDesc: "Séquentielle vs binaire." },
-  { id: "stats", icon: "<svg class=ico aria-hidden=true><use href=#i-chart-column></use></svg>", level: "debutant", levelLabel: "Débutant", title: "Min, Max, Moyenne & Seuil", coursTitle: "Min, Max, Moyenne", chapterNum: 5, homeDesc: "Parcourir une liste pour calculer des statistiques simples.", coursDesc: "Statistiques sur une liste." },
-  { id: "comprehension", icon: "<svg class=ico aria-hidden=true><use href=#i-zap></use></svg>", iconClass: "purple", accentClass: "purple-accent", level: "intermediaire", levelLabel: "Intermédiaire", title: "Listes par Compréhension", coursTitle: "Compréhension", chapterNum: 6, homeDesc: "Créer des listes en une seule ligne : la syntaxe de compréhension.", coursDesc: "Listes en une ligne." },
-  { id: "tableaux", icon: "<svg class=ico aria-hidden=true><use href=#i-grid-3x3></use></svg>", iconClass: "green", accentClass: "green-accent", level: "intermediaire", levelLabel: "Intermédiaire", title: "Tableaux 2D & Tables", coursTitle: "Tableaux 2D", chapterNum: 7, homeDesc: "Listes de listes : tableau 10×10 et table de multiplication.", coursDesc: "Listes de listes." },
-  { id: "texte", icon: "<svg class=ico aria-hidden=true><use href=#i-message-square></use></svg>", iconClass: "orange", accentClass: "orange-accent", level: "debutant", levelLabel: "Débutant", title: "Listes de Texte & Lettres", coursTitle: "Texte & Lettres", chapterNum: 8, homeDesc: "Mettre des chaînes dans une liste, compter des apparitions.", coursDesc: "Chaînes et comptage." },
-  { id: "dico", icon: "<svg class=ico aria-hidden=true><use href=#i-library></use></svg>", level: "intermediaire", levelLabel: "Intermédiaire", title: "Les Dictionnaires", coursTitle: "Dictionnaires", chapterNum: 9, homeDesc: "Stocker des données clé-valeur, modifier, supprimer, fusionner.", coursDesc: "Clé-valeur en Python." },
-  { id: "modules", icon: "<svg class=ico aria-hidden=true><use href=#i-package></use></svg>", iconClass: "purple", accentClass: "purple-accent", level: "debutant", levelLabel: "Débutant", title: "Les Modules Python", coursTitle: "Les Modules", chapterNum: 10, homeDesc: "<code>random</code>, <code>math</code>, <code>datetime</code>, <code>os</code> : les modules de la bibliothèque standard.", coursDesc: "Modules de la bibliothèque standard." },
+  { id: "bases", icon: "<svg class=ico aria-hidden=true><use href=#i-sprout></use></svg>", level: "debutant", levelLabel: "Débutant", title: "Les Bases de Python", chapterNum: 0, coursDesc: "Variables, conditions et boucles pour débuter." },
+  { id: "listes", icon: "<svg class=ico aria-hidden=true><use href=#i-clipboard-list></use></svg>", level: "debutant", levelLabel: "Débutant", title: "Les Listes", chapterNum: 1, coursDesc: "Créer, parcourir et manipuler une liste." },
+  { id: "fonctions", icon: "<svg class=ico aria-hidden=true><use href=#i-wrench></use></svg>", level: "debutant", levelLabel: "Débutant", title: "Les Fonctions", chapterNum: 2, coursDesc: "<code>def</code>, paramètres, <code>return</code>." },
+  { id: "tri", icon: "<svg class=ico aria-hidden=true><use href=#i-shuffle></use></svg>", level: "difficile", levelLabel: "Difficile", title: "Tris : Insertion & Sélection", coursTitle: "Tris", chapterNum: 3, coursDesc: "Insertion & Sélection." },
+  { id: "recherche", icon: "<svg class=ico aria-hidden=true><use href=#i-search></use></svg>", level: "intermediaire", levelLabel: "Intermédiaire", title: "Recherche & Dichotomie", chapterNum: 4, coursDesc: "Séquentielle vs binaire." },
+  { id: "stats", icon: "<svg class=ico aria-hidden=true><use href=#i-chart-column></use></svg>", level: "debutant", levelLabel: "Débutant", title: "Min, Max, Moyenne & Seuil", coursTitle: "Min, Max, Moyenne", chapterNum: 5, coursDesc: "Statistiques sur une liste." },
+  { id: "comprehension", icon: "<svg class=ico aria-hidden=true><use href=#i-zap></use></svg>", level: "intermediaire", levelLabel: "Intermédiaire", title: "Listes par Compréhension", coursTitle: "Compréhension", chapterNum: 6, coursDesc: "Listes en une ligne." },
+  { id: "tableaux", icon: "<svg class=ico aria-hidden=true><use href=#i-grid-3x3></use></svg>", level: "intermediaire", levelLabel: "Intermédiaire", title: "Tableaux 2D & Tables", coursTitle: "Tableaux 2D", chapterNum: 7, coursDesc: "Listes de listes." },
+  { id: "texte", icon: "<svg class=ico aria-hidden=true><use href=#i-message-square></use></svg>", level: "debutant", levelLabel: "Débutant", title: "Listes de Texte & Lettres", coursTitle: "Texte & Lettres", chapterNum: 8, coursDesc: "Chaînes et comptage." },
+  { id: "dico", icon: "<svg class=ico aria-hidden=true><use href=#i-library></use></svg>", level: "intermediaire", levelLabel: "Intermédiaire", title: "Les Dictionnaires", coursTitle: "Dictionnaires", chapterNum: 9, coursDesc: "Clé-valeur en Python." },
+  { id: "modules", icon: "<svg class=ico aria-hidden=true><use href=#i-package></use></svg>", level: "debutant", levelLabel: "Débutant", title: "Les Modules Python", coursTitle: "Les Modules", chapterNum: 10, coursDesc: "Modules de la bibliothèque standard." },
 
  // Programme de Terminale NSI 
-  { id: "poo", icon: "<svg class=ico aria-hidden=true><use href=#i-dna></use></svg>", iconClass: "purple", accentClass: "purple-accent", level: "intermediaire", levelLabel: "Intermédiaire", title: "Classe et Programmation Orientée Objet", coursTitle: "Classes et POO", chapterNum: 11, homeDesc: "Créer tes propres types d'objets avec des classes : attributs, méthodes, constructeur. La base de la POO au bac.", coursDesc: "Classes, objets, attributs, méthodes." },
-  { id: "pilesfiles", icon: "<svg class=ico aria-hidden=true><use href=#i-layers></use></svg>", iconClass: "green", accentClass: "green-accent", level: "intermediaire", levelLabel: "Intermédiaire", title: "Piles et Files", chapterNum: 12, homeDesc: "Deux structures fondamentales, LIFO et FIFO : empiler/dépiler, enfiler/défiler, et leurs usages concrets.", coursDesc: "LIFO vs FIFO, empiler/dépiler." },
-  { id: "interfaces", icon: "<svg class=ico aria-hidden=true><use href=#i-plug></use></svg>", iconClass: "orange", accentClass: "orange-accent", level: "intermediaire", levelLabel: "Intermédiaire", title: "Interfaces et Implémentation", chapterNum: 13, homeDesc: "Ce qu'une structure de données permet de faire (interface) vs comment c'est codé derrière (implémentation).", coursDesc: "Ce qu'on peut faire vs comment c'est codé." },
-  { id: "recursivite", icon: "<svg class=ico aria-hidden=true><use href=#i-rotate-cw></use></svg>", iconClass: "purple", accentClass: "purple-accent", level: "difficile", levelLabel: "Difficile", title: "Récursivité", chapterNum: 14, homeDesc: "Une fonction qui s'appelle elle-même : cas de base, cas récursif, et la pile d'appels expliquée pas à pas.", coursDesc: "Une fonction qui s'appelle elle-même." },
-  { id: "arbres", icon: "<svg class=ico aria-hidden=true><use href=#i-git-branch></use></svg>", iconClass: "green", accentClass: "green-accent", level: "difficile", levelLabel: "Difficile", title: "Arbre Binaire et Arbre Binaire de Recherche", coursTitle: "Arbres Binaires", chapterNum: 15, homeDesc: "Arborescences, parcours (préfixe/infixe/postfixe) et arbres binaires de recherche pour chercher en <code>O(log n)</code>.", coursDesc: "Parcours d'arbres et ABR." },
-  { id: "modularite", icon: "<svg class=ico aria-hidden=true><use href=#i-puzzle></use></svg>", iconClass: "orange", accentClass: "orange-accent", level: "intermediaire", levelLabel: "Intermédiaire", title: "Modularité", chapterNum: 16, homeDesc: "Découper ton code en plusieurs fichiers réutilisables : créer et importer tes propres modules.", coursDesc: "Créer et importer ses propres modules." },
-  { id: "paradigmes", icon: "<svg class=ico aria-hidden=true><use href=#i-compass></use></svg>", iconClass: "purple", accentClass: "purple-accent", level: "intermediaire", levelLabel: "Intermédiaire", title: "Paradigme de Programmation", chapterNum: 17, homeDesc: "Impératif, objet, fonctionnel : les grandes familles de langages et comment on écrit du code dans chacune.", coursDesc: "Impératif, objet, fonctionnel." },
-  { id: "trifusion", icon: "<svg class=ico aria-hidden=true><use href=#i-divide></use></svg>", iconClass: "green", accentClass: "green-accent", level: "difficile", levelLabel: "Difficile", title: "Tri Fusion", chapterNum: 18, homeDesc: "Un tri en <code>O(n log n)</code> par diviser pour régner : bien plus rapide que les tris vus en Première.", coursDesc: "Diviser pour régner, en <code>O(n log n)</code>." },
-  { id: "graphes", icon: "<svg class=ico aria-hidden=true><use href=#i-network></use></svg>", iconClass: "orange", accentClass: "orange-accent", level: "difficile", levelLabel: "Difficile", title: "Graphes", chapterNum: 19, homeDesc: "Sommets, arêtes, parcours en largeur/profondeur, et l'algorithme de Dijkstra pour le plus court chemin.", coursDesc: "Sommets, arêtes, parcours, Dijkstra." },
-  { id: "progdynamique", icon: "<svg class=ico aria-hidden=true><use href=#i-brain></use></svg>", iconClass: "purple", accentClass: "purple-accent", level: "avance", levelLabel: "Avancé", title: "Programmation Dynamique", coursTitle: "Prog. Dynamique", chapterNum: 20, homeDesc: "Résoudre un problème en réutilisant les résultats de sous-problèmes déjà calculés : mémoïsation et tabulation.", coursDesc: "Mémoïsation et tabulation." },
-  { id: "sql", icon: "<svg class=ico aria-hidden=true><use href=#i-database></use></svg>", iconClass: "purple", accentClass: "purple-accent", level: "intermediaire", levelLabel: "Bonus", title: "Le SQL (bonus)", coursTitle: "Le SQL", chapterNum: 21, homeDesc: "Créer des tables, insérer des données, les interroger et relier les tables avec des clés.", coursDesc: "Tables, requêtes et clés." },
+  { id: "poo", icon: "<svg class=ico aria-hidden=true><use href=#i-dna></use></svg>", level: "intermediaire", levelLabel: "Intermédiaire", title: "Classe et Programmation Orientée Objet", coursTitle: "Classes et POO", chapterNum: 11, coursDesc: "Classes, objets, attributs, méthodes." },
+  { id: "pilesfiles", icon: "<svg class=ico aria-hidden=true><use href=#i-layers></use></svg>", level: "intermediaire", levelLabel: "Intermédiaire", title: "Piles et Files", chapterNum: 12, coursDesc: "LIFO vs FIFO, empiler/dépiler." },
+  { id: "interfaces", icon: "<svg class=ico aria-hidden=true><use href=#i-plug></use></svg>", level: "intermediaire", levelLabel: "Intermédiaire", title: "Interfaces et Implémentation", chapterNum: 13, coursDesc: "Ce qu'on peut faire vs comment c'est codé." },
+  { id: "recursivite", icon: "<svg class=ico aria-hidden=true><use href=#i-rotate-cw></use></svg>", level: "difficile", levelLabel: "Difficile", title: "Récursivité", chapterNum: 14, coursDesc: "Une fonction qui s'appelle elle-même." },
+  { id: "arbres", icon: "<svg class=ico aria-hidden=true><use href=#i-git-branch></use></svg>", level: "difficile", levelLabel: "Difficile", title: "Arbre Binaire et Arbre Binaire de Recherche", coursTitle: "Arbres Binaires", chapterNum: 15, coursDesc: "Parcours d'arbres et ABR." },
+  { id: "modularite", icon: "<svg class=ico aria-hidden=true><use href=#i-puzzle></use></svg>", level: "intermediaire", levelLabel: "Intermédiaire", title: "Modularité", chapterNum: 16, coursDesc: "Créer et importer ses propres modules." },
+  { id: "paradigmes", icon: "<svg class=ico aria-hidden=true><use href=#i-compass></use></svg>", level: "intermediaire", levelLabel: "Intermédiaire", title: "Paradigme de Programmation", chapterNum: 17, coursDesc: "Impératif, objet, fonctionnel." },
+  { id: "trifusion", icon: "<svg class=ico aria-hidden=true><use href=#i-divide></use></svg>", level: "difficile", levelLabel: "Difficile", title: "Tri Fusion", chapterNum: 18, coursDesc: "Diviser pour régner, en <code>O(n log n)</code>." },
+  { id: "graphes", icon: "<svg class=ico aria-hidden=true><use href=#i-network></use></svg>", level: "difficile", levelLabel: "Difficile", title: "Graphes", chapterNum: 19, coursDesc: "Sommets, arêtes, parcours, Dijkstra." },
+  { id: "progdynamique", icon: "<svg class=ico aria-hidden=true><use href=#i-brain></use></svg>", level: "avance", levelLabel: "Avancé", title: "Programmation Dynamique", coursTitle: "Prog. Dynamique", chapterNum: 20, coursDesc: "Mémoïsation et tabulation." },
+  { id: "sql", icon: "<svg class=ico aria-hidden=true><use href=#i-database></use></svg>", level: "intermediaire", levelLabel: "Bonus", title: "Le SQL (bonus)", coursTitle: "Le SQL", chapterNum: 21, coursDesc: "Tables, requêtes et clés." },
 ];
-
-function renderLessonCard(ch, variant) {
-  const isHome = variant === 'home';
-  const title = (!isHome && ch.coursTitle) ? ch.coursTitle : ch.title;
-  const desc = isHome ? ch.homeDesc : ch.coursDesc;
-  const metaLabel = isHome ? ('chapitre ' + ch.chapterNum) : ('ch.' + ch.chapterNum);
-  const iconClass = ch.iconClass ? (' ' + ch.iconClass) : '';
-  const accentClass = ch.accentClass ? (' ' + ch.accentClass) : '';
-  const styleAttr = ch.borderTint ? (' style="border-color: ' + ch.borderTint + ';"') : '';
-  return '<div class="lesson-card' + accentClass + '" data-click="openLesson(\'' + ch.id + '\')" role="button" tabindex="0"' + styleAttr + '>'
-    + '<div class="card-top"><div class="card-icon' + iconClass + '">' + ch.icon + '</div>'
-    + '<span class="card-level ' + ch.level + '">' + ch.levelLabel + '</span></div>'
-    + '<div class="card-title">' + title + '</div>'
-    + '<div class="card-desc">' + desc + '</div>'
-    + '<div class="card-footer"><span class="card-meta">' + metaLabel + '</span><span class="card-arrow"><svg class=ico aria-hidden=true><use href=#i-arrow-right></use></svg></span></div>'
-    + '</div>';
-}
-
-function renderChapterGrids() {
-  const homeGrid = document.getElementById('accueil-lesson-grid');
-  const coursGrid = document.getElementById('cours-lesson-grid');
-  if (homeGrid) homeGrid.innerHTML = CHAPTERS.map(ch => renderLessonCard(ch, 'home')).join('');
-  if (coursGrid) coursGrid.innerHTML = CHAPTERS.map(ch => renderLessonCard(ch, 'cours')).join('');
-}
-renderChapterGrids();
-
-// NAVIGATION 
-function showSection(name) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('section-' + name)?.classList.add('visible');
-
- // Highlight nav
-  document.querySelectorAll('.nav-item').forEach(n => {
-    if (n.getAttribute('data-click')?.includes("'" + name + "'")) n.classList.add('active');
-  });
-
- // Console needs special handling. On bascule une CLASSE plutôt que de
- // poser un style inline : un style inline a une priorité plus forte que
- // les media queries, et écrasait le padding réduit prévu à 900px/680px
- // à chaque changement de section.
-  document.querySelector('.main .hero').style.display = (name === 'console') ? 'none' : '';
-  document.querySelector('.content').classList.toggle('console-padding', name === 'console');
-
- // CodeMirror calcule mal sa taille tant que sa section est display:none,
- // on rafraîchit juste après le changement de visibilité
-  if (typeof cmInstances !== 'undefined') {
-    setTimeout(() => {
-      Object.keys(cmInstances).forEach(id => cmInstances[id].refresh());
-    }, 0);
-  }
-}
-
-// Passe par la navigation ET referme la sidebar mobile après un choix,
-// sinon, sur téléphone, le menu resterait ouvert par-dessus le contenu.
-function navTo(name) {
-  showSection(name);
-  closeSidebar();
- // Pyodide (~10 Mo) n'est utile que sur ces deux sections : on ne le charge
- // que si l'élève y navigue, pas au chargement de la page (la plupart des
- // visites ne font que lire un cours et n'ont jamais besoin de Python).
-}
-
-function toggleSidebar() {
-  const open = document.getElementById('sidebar').classList.toggle('mobile-open');
-  document.getElementById('sidebar-backdrop').classList.toggle('visible', open);
-  document.getElementById('menu-toggle').setAttribute('aria-expanded', String(open));
-  document.getElementById('menu-toggle').classList.toggle('hide', open);
-}
-
-function closeSidebar() {
-  document.getElementById('sidebar').classList.remove('mobile-open');
-  document.getElementById('sidebar-backdrop').classList.remove('visible');
-  document.getElementById('menu-toggle').setAttribute('aria-expanded', 'false');
-  document.getElementById('menu-toggle').classList.remove('hide');
-}
-
-// LESSONS 
-function openLesson(id) {
-  const lesson = LESSONS[id];
-  if (!lesson) return;
-
-  showSection('cours');
-
-  document.getElementById('lessons-list').style.display = 'none';
-  const detail = document.getElementById('lesson-detail');
-  detail.classList.add('visible');
-  detail.innerHTML = lesson.content;
-}
-
-function backToList() {
-  document.getElementById('lessons-list').style.display = '';
-  const detail = document.getElementById('lesson-detail');
-  detail.classList.remove('visible');
-  detail.replaceChildren();
-}
 
 // TABS 
 function switchTab(btn, targetId) {
@@ -1151,12 +1054,6 @@ try {
   }, { rootMargin: '-45% 0px -50% 0px' });
   $$('main > section').forEach(s => secObs.observe(s));
 
- // Pyodide paresseux : dès qu'on approche des sections qui en ont besoin 
-  const pyObs = new IntersectionObserver(entries => {
-    if (entries.some(e => e.isIntersecting)) { pyObs.disconnect(); }
-  }, { rootMargin: '600px 0px' });
-  pyObs.observe($('#section-exercices')); pyObs.observe($('#section-console'));
-
  // Niveaux 
   const tone = l => (l === 'avance' ? 'difficile' : l);
   
@@ -1194,6 +1091,10 @@ try {
   }));
   const cheatItems = $$('#cheat-stage .cc-item');
   $('#cheat-total').textContent = pad(cheatItems.length);
+  // Totaux de chapitres déduits de CHAPTERS : rien à recompter à la main quand on ajoute un cours
+  $('#cours-total').textContent = pad(CHAPTERS.length);
+  const statChap = $('#stat-chapitres');
+  if (statChap) { statChap.dataset.count = CHAPTERS.length; statChap.textContent = CHAPTERS.length; }
 
   function makeCarousel(section, stage, counter, onOpen) {
     const items = $$('.cc-item', stage);
@@ -1410,7 +1311,7 @@ try {
     return { go, layout };
   }
 
-  const coursCarousel = makeCarousel($('#section-cours'), coursStage, $('#cours-idx'), i => openLesson(CHAPTERS[i].id));
+  makeCarousel($('#section-cours'), coursStage, $('#cours-idx'), i => window.openLesson(CHAPTERS[i].id));
   makeCarousel($('#section-cheatsheet'), $('#cheat-stage'), $('#cheat-idx'), () => {});
 
  // Lecteur de chapitre (overlay plein écran) 
@@ -1774,7 +1675,7 @@ def _nsi_sql(setup, code, after, check, mode):
                         info = con.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()
                         msg = "Table(s) existante(s) : " + ", ".join(r[0] for r in info)
                         for (t,) in info:
-                            cols = con.execute("PRAGMA table_info(" + t + ")").fetchall()
+                            cols = con.execute('PRAGMA table_info("' + t.replace('"', '""') + '")').fetchall()
                             msg += "\n  " + t + " (" + ", ".join(c[1] + " " + (c[2] or "") + (" PK" if c[5] else "") for c in cols) + ")"
                     out["text"] = msg
     except sqlite3.Error as e:

@@ -40,14 +40,15 @@ Pour vérifier le mode hors ligne : DevTools > Application > Service Workers, pu
 ## Vérifier le site avant un déploiement
 
 - `node tools/check-site.mjs` (aucune dépendance, quelques secondes) : syntaxe JS, ressources et liens, précache du
-  service worker, domaine unique, fonctions appelées par les boutons, icônes, cours et exercices (ids, niveaux, nom de
-  fonction donné à l'élève, arrondi précisé pour les réponses décimales). Code de sortie 1 s'il y a un échec.
+  service worker, domaine unique (y compris pages légales et licences), fonctions appelées par les boutons, icônes, cours
+  (contenu de chaque chapitre, nombre de chapitres écrit dans les pages) et exercices (ids, niveaux, nom de fonction donné
+  à l'élève, arrondi précisé pour les réponses décimales). Code de sortie 1 s'il y a un échec.
 - `node tools/test-sql-lab.mjs` (aucune dépendance, une dizaine de secondes) : exécute le moteur du bac à sable SQL dans le
   vrai Pyodide de `vendor/` : enregistrement et relecture d'une base, erreurs, tout ou rien, clés étrangères, limites de taille
   et de durée, import d'un fichier. À relancer après toute modification du code Python de `pyodide-worker.js`.
 - `python tests/e2e.py` (une fois : `pip install playwright` puis `playwright install chromium`) : lance le site dans un
   vrai Chromium avec les en-têtes de `vercel.json` (donc la vraie CSP) et teste le chargement, la console Python
-  (erreurs, `input()`, bouton Arrêter, délai de 10 s), les 159 solutions de référence, la sauvegarde après rechargement,
+  (erreurs, `input()`, bouton Arrêter, délai de 10 s), les 159 solutions de référence de la banque d'exercices, la sauvegarde après rechargement,
   le mode hors ligne, la mise à jour de la PWA, le clavier et le mobile. On peut cibler des groupes :
   `python tests/e2e.py console pwa` (groupes : chargement, console, exercices, persistance, pwa, acces, sql).
   Pour l'audit d'accessibilité automatique : `AXE_JS=chemin/vers/axe.min.js python tests/e2e.py acces`
@@ -89,6 +90,8 @@ Pour changer le dessin, modifie la fonction `glyphe()` de `generate-icons.py` (t
 
 Pyodide 0.26.4, CodeMirror 5.65.16, GSAP 3.12.5 (+ ScrollTrigger), Lenis 1.1.13. Pour changer de version : remplacer les
 fichiers du dossier, mettre à jour `PYODIDE_BASE` si besoin dans `pyodide-worker.js`, puis relancer `tools/update-sw.mjs`.
+Ces fichiers n'ont pas de version dans leur nom : `vercel.json` les met en cache une semaine (et non en `immutable`), pour
+qu'un changement de version arrive chez tous les visiteurs.
 Le paquet SQLite de Pyodide (`sqlite3-1.0.0.zip`) doit rester à côté de `pyodide.asm.wasm`.
 
 ## Ajouter un sujet de bac
@@ -100,8 +103,9 @@ Ajoute un objet dans le tableau `BAC_SUJETS`, rien d'autre à modifier. Tant que
 
 Le site est gratuit, sans compte, sans cookie ni script tiers, édité à titre non professionnel (particulier) et hébergé chez Vercel.
 
-**Avant de publier, remplis les champs `[À COMPLÉTER …]`** de `mentions-legales.html` (e-mail de contact, téléphone de l'hébergeur),
-puis lance `node tools/check-legal.mjs` : il liste ce qui reste à remplir.
+Les mentions légales ne publient ni adresse de contact ni téléphone de l'hébergeur : l'éditeur reste anonyme et seuls le nom et l'adresse
+de l'hébergeur sont indiqués (le droit de réponse passe par l'hébergeur). Avant de publier, lance `node tools/check-legal.mjs` : il signale
+les champs `[À COMPLÉTER …]` restants et les consignes laissées en commentaire dans `mentions-legales.html`.
 La mention d'anonymat de l'éditeur n'est valable que si ton identité complète (nom, prénoms, domicile, téléphone) a été communiquée à l'hébergeur
 (article 1-1, II de la loi 2004-575). Sinon, remplace-la par tes coordonnées : un modèle est en commentaire dans la page.
 
@@ -117,7 +121,7 @@ La mention d'anonymat de l'éditeur n'est valable que si ton identité complète
 
 `llms.txt` décrit le site, `llms-full.txt` contient les 22 chapitres en texte brut (les cours sont affichés par JavaScript, invisibles pour un robot sans JS).
 Les deux sont régénérés à chaque déploiement par `node tools/build-llms.mjs` (voir `buildCommand` dans `vercel.json`) : ne les modifie pas à la main.
-Un résumé du site est aussi dans le `<noscript>` et dans les données structurées JSON-LD de `index.html` : garde-les cohérents (nombre de chapitres, etc.).
+Un résumé du site est aussi dans le `<noscript>` et dans les données structurées JSON-LD de `index.html` : garde-les cohérents (`node tools/check-site.mjs` vérifie le nombre de chapitres).
 
 ### Accessibilité
 
@@ -135,13 +139,12 @@ X-Content-Type-Options, Referrer-Policy et X-Frame-Options. Tout le code vient d
 Les `onclick="..."` ont été remplacés par `data-click="..."` (gestionnaire central au début de `app.js`).
 `style-src` garde `'unsafe-inline'` : le site utilise des attributs `style` (variables CSS, animations).
 
-### innerHTML restants dans app.js (14) et justification
+### innerHTML restants dans app.js (11) et justification
 
 | Lieu (fonction ou rôle) | Pourquoi c'est sûr |
 |---|---|
 | carte d'exercice de la banque, titres de thèmes et de niveaux, bandeau « Parcours bac blanc » | texte et icônes issus de `exercises.js` et de constantes du dépôt, jamais de saisie d'élève |
-| cartes de chapitres (accueil et cours) | `CHAPTERS` : données du dépôt, avec `<code>` et icônes |
-| contenu d'un chapitre (`lesson.content`, deux endroits) | HTML riche écrit dans `lessons.js` (code, tableaux, schémas) |
+| contenu d'un chapitre (`lesson.content`) | HTML riche écrit dans `lessons.js` (code, tableaux, schémas) |
 | messages « Le code n'a pas pu s'exécuter » (trois endroits) | gabarit constant, le message d'erreur passe par `escapeHtml` |
 | rapport de tests | chaque valeur issue du code de l'élève passe par `escapeHtml` |
 | libellé du bouton « Valider » après les tests (variable `btnHtml`) | chaîne constante enregistrée avant l'exécution |

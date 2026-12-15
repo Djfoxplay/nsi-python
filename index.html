@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NSI Python : révisions et entraînement</title>
 <meta name="description" content="Révisions NSI pour le bac (Première et Terminale) : cours détaillés, console Python exécutable dans le navigateur, exercices corrigés automatiquement.">
-<link rel="canonical" href="https://revise-python.vercel.app/">
+<link rel="canonical" href="https://nsi-python.vercel.app/">
 <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="Cours en texte brut (version lisible par les assistants IA)">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0d0d0f">
@@ -15,10 +15,10 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NSI Python">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:url" content="https://revise-python.vercel.app/">
+<meta property="og:url" content="https://nsi-python.vercel.app/">
 <meta property="og:title" content="NSI Python : révisions et entraînement pour le bac">
 <meta property="og:description" content="Révisions NSI pour le bac (Première et Terminale) : cours détaillés, console Python exécutable dans le navigateur, exercices corrigés automatiquement.">
-<meta property="og:image" content="https://revise-python.vercel.app/og-image.png">
+<meta property="og:image" content="https://nsi-python.vercel.app/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NSI Python : révisions et entraînement pour le bac">
 <meta name="twitter:description" content="Révisions NSI pour le bac (Première et Terminale) : cours détaillés, console Python exécutable dans le navigateur, exercices corrigés automatiquement.">
-<meta name="twitter:image" content="https://revise-python.vercel.app/og-image.png">
+<meta name="twitter:image" content="https://nsi-python.vercel.app/og-image.png">
 <meta name="twitter:image:alt" content="NSI Python : cours, exercices corrigés et console Python pour réviser le bac de spécialité NSI">
 
 <!-- Données structurées (schema.org) : décrivent le site aux moteurs de recherche et aux assistants IA. Ce n'est pas du code exécuté. -->
@@ -36,24 +36,24 @@
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://revise-python.vercel.app/#site",
-      "url": "https://revise-python.vercel.app/",
+      "@id": "https://nsi-python.vercel.app/#site",
+      "url": "https://nsi-python.vercel.app/",
       "name": "NSI Python",
       "description": "Révisions NSI pour le bac (Première et Terminale) : cours détaillés, console Python exécutable dans le navigateur, exercices corrigés automatiquement.",
       "inLanguage": "fr-FR"
     },
     {
       "@type": "LearningResource",
-      "@id": "https://revise-python.vercel.app/#ressource",
+      "@id": "https://nsi-python.vercel.app/#ressource",
       "name": "NSI Python : révisions et entraînement",
-      "url": "https://revise-python.vercel.app/",
+      "url": "https://nsi-python.vercel.app/",
       "description": "22 chapitres de cours, des exercices corrigés automatiquement, des fiches de synthèse, des épreuves chronométrées et une console Python dans le navigateur pour réviser la spécialité NSI.",
       "inLanguage": "fr-FR",
       "isAccessibleForFree": true,
       "educationalLevel": "Lycée : Première et Terminale",
       "teaches": "Programmation Python, spécialité NSI",
       "learningResourceType": ["cours", "exercices", "fiches de révision"],
-      "isPartOf": { "@id": "https://revise-python.vercel.app/#site" }
+      "isPartOf": { "@id": "https://nsi-python.vercel.app/#site" }
     }
   ]
 }
@@ -176,7 +176,7 @@
           </div>
         </div>
         <div class="hero-stats intro-fade" data-testid="hero-stats">
-          <div class="stat"><span class="stat-num" data-count="22">22</span><span class="stat-label">Chapitres</span></div>
+          <div class="stat"><span class="stat-num" data-count="22" id="stat-chapitres">22</span><span class="stat-label">Chapitres</span></div>
           <div class="stat"><span class="stat-num" data-count="100" data-prefix="+" id="stat-exos">+100</span><span class="stat-label">Exercices</span></div>
           
           <div class="stat"><span class="stat-num" data-count="3">3</span><span class="stat-label">Niveaux</span></div>
@@ -204,7 +204,7 @@
         <div>
           <h2 class="block-title">Cours</h2>
         </div>
-        <div class="cc-counter" aria-live="polite"><b id="cours-idx" data-testid="cours-carousel-index">18</b>/ 22 <button class="cc-skip" data-nav="exercices" data-testid="cours-skip-btn">Passer <svg class=ico aria-hidden=true><use href=#i-arrow-down></use></svg></button></div>
+        <div class="cc-counter" aria-live="polite"><b id="cours-idx" data-testid="cours-carousel-index">01</b>/ <span id="cours-total">22</span> <button class="cc-skip" data-nav="exercices" data-testid="cours-skip-btn">Passer <svg class=ico aria-hidden=true><use href=#i-arrow-down></use></svg></button></div>
       </div>
       <div class="cc-stage" id="cours-stage" tabindex="0" role="region" aria-roledescription="carrousel" aria-label="Chapitres du cours : flèches gauche et droite pour naviguer, Entrée pour ouvrir" data-cursor-label="Glisser" data-testid="cours-carousel"></div>
       <div class="cc-hint">
@@ -1948,7 +1948,7 @@ print("Score :", score)</pre>
         <div>
           <h2 class="block-title">Cheat Sheet</h2>
         </div>
-        <div class="cc-counter" aria-live="polite"><b id="cheat-idx" data-testid="cheat-carousel-index">01</b>/ <span id="cheat-total">18</span> <button class="cc-skip" data-nav="console" data-testid="cheat-skip-btn">Passer <svg class=ico aria-hidden=true><use href=#i-arrow-down></use></svg></button></div>
+        <div class="cc-counter" aria-live="polite"><b id="cheat-idx" data-testid="cheat-carousel-index">01</b>/ <span id="cheat-total">20</span> <button class="cc-skip" data-nav="console" data-testid="cheat-skip-btn">Passer <svg class=ico aria-hidden=true><use href=#i-arrow-down></use></svg></button></div>
       </div>
       <div class="cc-stage" id="cheat-stage" tabindex="0" role="region" aria-roledescription="carrousel" aria-label="Fiches de référence : flèches gauche et droite pour naviguer" data-cursor-label="Glisser" data-testid="cheat-carousel"></div>
       <div class="cc-hint">
@@ -2014,7 +2014,6 @@ print("Nombre aléatoire :", random.randint(1, 100))
     </div>
   </section>
 
-  <!-- FOOTER -->
   <!-- BAC À SABLE SQL -->
   <section class="block section sqllab-block" id="section-sqllab" data-testid="section-sqllab">
     <div class="wrap">
@@ -2167,6 +2166,7 @@ print("Nombre aléatoire :", random.randint(1, 100))
     </div>
   </section>
 
+  <!-- FOOTER -->
   <footer class="footer" data-testid="site-footer">
     <div class="wrap">
       <div class="footer-grid">
@@ -2181,6 +2181,7 @@ print("Nombre aléatoire :", random.randint(1, 100))
           <h2 class="footer-col-title">Outils</h2>
           <a href="#cheatsheet" data-nav="cheatsheet">Cheat Sheet</a>
           <a href="#console" data-nav="console">Console Python</a>
+          <a href="#sqllab" data-nav="sqllab">Bac à sable SQL</a>
           <a href="#epreuves" data-nav="epreuves">Épreuves</a>
           <a href="#progression" data-nav="progression">Progression</a>
           <button class="reset-progress-link" data-click="resetProgress()" data-testid="reset-progress-btn">Réinitialiser ma progression</button>

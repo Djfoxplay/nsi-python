@@ -1,7 +1,7 @@
 NSI Python : notices et licences des composants tiers
 ========================================================================
 
-Ce fichier accompagne le site NSI Python (https://revise-python.vercel.app/).
+Ce fichier accompagne le site NSI Python (https://nsi-python.vercel.app/).
 Il reproduit les mentions de droit d'auteur et les licences des composants
 tiers distribués avec le site, comme l'exigent ces licences. Tous ces
 composants sont hébergés avec le site : aucun n'est chargé depuis un autre
@@ -12,7 +12,7 @@ par ce fichier : voir la page « Mentions légales » (/mentions-legales).
 Python est une marque de la Python Software Foundation. Ce site n'est ni
 affilié à la Python Software Foundation, ni approuvé par elle.
 
-Dernière mise à jour : 6 décembre 2026.
+Dernière mise à jour : 14 décembre 2026.
 
 Sommaire
 --------

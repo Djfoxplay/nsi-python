@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://revise-python.vercel.app';
+const SITE = 'https://nsi-python.vercel.app';
 const lire = f => readFileSync(join(racine, f), 'utf8');
 
 // --- Chargement des données du site (fichiers JS « navigateur ») dans un bac à sable ---

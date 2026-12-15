@@ -2,7 +2,7 @@
 
 > NSI Python est un site gratuit de révision de la spécialité NSI (Python) pour le bac, en Première et en Terminale : 22 chapitres de cours, plus de 100 exercices corrigés automatiquement, des fiches de synthèse, des épreuves chronométrées et une console Python exécutable dans le navigateur. Il est édité à titre non professionnel, sans publicité, sans compte ni cookie.
 
-Ce fichier reprend le texte des 22 chapitres du cours affichés sur https://revise-python.vercel.app/ (section « Cours »). Il est généré automatiquement à partir du site : le site lui-même a besoin de JavaScript pour afficher ces cours. Les exemples de code sont en Python 3 (certains chapitres utilisent SQL). Droits réservés : les courtes citations avec le nom du site et un lien sont autorisées (voir https://revise-python.vercel.app/mentions-legales).
+Ce fichier reprend le texte des 22 chapitres du cours affichés sur https://nsi-python.vercel.app/ (section « Cours »). Il est généré automatiquement à partir du site : le site lui-même a besoin de JavaScript pour afficher ces cours. Les exemples de code sont en Python 3 (certains chapitres utilisent SQL). Droits réservés : les courtes citations avec le nom du site et un lien sont autorisées (voir https://nsi-python.vercel.app/mentions-legales).
 
 ## Sommaire
 

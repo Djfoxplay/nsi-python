@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Tests de bout en bout du site « NSI Python — Révisions Terminale ».
+"""Tests de bout en bout du site « NSI Python : révisions Terminale ».
 
 Ce que fait ce script :
   1. il copie le site dans un dossier temporaire et le sert comme Vercel le fait
@@ -12,7 +12,7 @@ Ce que fait ce script :
 Installation (une seule fois) :  pip install playwright   puis   playwright install chromium
 Lancement :   python tests/e2e.py                  (tous les groupes)
               python tests/e2e.py console pwa      (seulement certains groupes)
-Groupes : chargement, console, exercices, persistance, pwa, acces
+Groupes : chargement, console, exercices, persistance, pwa, acces, sql
 Option : AXE_JS=/chemin/vers/axe.min.js active l'audit d'accessibilité automatique (axe-core).
 Rien n'est envoyé sur internet : tout tourne en local.
 """
