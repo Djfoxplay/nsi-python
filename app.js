@@ -1479,7 +1479,7 @@ try {
   setTimeout(() => { if (!loader.classList.contains('done')) { if (hasGsap) gsap.globalTimeline.progress(1); loader.classList.add('done'); $$('.intro-fade, #nav, .hero-bg').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; }); $$('.hero-title .ch').forEach(c => c.style.transform = 'none'); } }, 3500);
 
   if (hasGsap && !reduced) {
-    gsap.to('.hero-title', { yPercent: 18, opacity: .25, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+    // Le titre « Révise Python » reste figé : il n'est plus animé au défilement (il descendait et recouvrait le texte).
     gsap.to('.hero-orb.a', { yPercent: 40, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
     if (desktop) gsap.to('#hero-stack', { y: -140, rotate: -4, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
     $$('[data-line]').forEach(line => {

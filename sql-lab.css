@@ -136,7 +136,7 @@
 .lab-th { display: grid; gap: 4px; }
 .lab-th-name { font-size: .88rem; }
 .lab-th-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-weight: 400; }
-.lab-grid-vue .lab-pkcol { background: rgba(251,191,36,.07); }
+.lab-grid-vue .lab-pkcol { background: linear-gradient(rgba(251,191,36,.07), rgba(251,191,36,.07)), var(--surface-solid); }
 .lab-pkcell { font-weight: 600; background: rgba(251,191,36,.04); }
 .lab-vide td { padding: 22px 14px; font-family: var(--font-body); font-style: italic; color: var(--text-muted); text-align: center; }
 .lab-empty-tables { margin: 0; }
