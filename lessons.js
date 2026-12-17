@@ -4,25 +4,26 @@ const LESSONS = {
     title: "Le SQL",
     icon: "<svg class=ico aria-hidden=true><use href=#i-database></use></svg>",
     level: "intermediaire",
-    duration: "30 min",
+    duration: "45 min",
     content: `
 <button class="back-btn" data-click="backToList()"><svg class=ico aria-hidden=true><use href=#i-arrow-left></use></svg> Retour aux cours</button>
 <div class="detail-title"><svg class=ico aria-hidden=true><use href=#i-database></use></svg> Le SQL</div>
 <div class="detail-meta">
   <span class="detail-meta-item"><svg class=ico aria-hidden=true><use href=#i-book-open></use></svg> Chapitre 21</span>
-  <span class="detail-meta-item"><svg class=ico aria-hidden=true><use href=#i-timer></use></svg> ~30 min</span>
+  <span class="detail-meta-item"><svg class=ico aria-hidden=true><use href=#i-timer></use></svg> ~45 min</span>
   <span class="detail-meta-item" style="color:var(--accent2)"><svg class=ico aria-hidden=true><use href=#i-dot></use></svg> Bonus</span>
 </div>
 
 <div class="callout callout-why">
   <span class="callout-icon"><svg class=ico aria-hidden=true><use href=#i-target></use></svg></span>
-  <span>Les données de presque tous les sites et applications vivent dans une base de données, et on leur parle en <strong>SQL</strong>. Ce chapitre bonus couvre l'essentiel : créer des tables, y insérer des données, les interroger, puis relier les tables entre elles grâce aux clés. Les exercices s'exécutent directement ici, avec SQLite.</span>
+  <span>Les données de presque tous les sites et applications vivent dans une base de données, et on leur parle en <strong>SQL</strong>. Ce chapitre bonus couvre l'essentiel : créer des tables, y insérer des données, les interroger, puis relier les tables entre elles grâce aux clés. Les exercices s'exécutent directement ici, avec SQLite. Un dernier onglet montre comment piloter une base depuis un programme Python, avec le module <code>sqlite3</code>.</span>
 </div>
 <div class="tabs" role="tablist">
   <button class="tab active" data-click="switchTab(this, 'tab-sql-creer')" role="tab" aria-selected="true" aria-controls="tab-sql-creer">Créer une table</button>
   <button class="tab" data-click="switchTab(this, 'tab-sql-inserer')" role="tab" aria-selected="false" aria-controls="tab-sql-inserer">Insérer des données</button>
   <button class="tab" data-click="switchTab(this, 'tab-sql-requetes')" role="tab" aria-selected="false" aria-controls="tab-sql-requetes">Faire des requêtes</button>
   <button class="tab" data-click="switchTab(this, 'tab-sql-cles')" role="tab" aria-selected="false" aria-controls="tab-sql-cles">Clés primaire et étrangère</button>
+  <button class="tab" data-click="switchTab(this, 'tab-sql-python')" role="tab" aria-selected="false" aria-controls="tab-sql-python">Python et SQLite</button>
 </div>
 
 <div id="tab-sql-creer" class="tab-content active" role="tabpanel">
@@ -224,6 +225,306 @@ const LESSONS = {
 <span class="kw">FROM</span> auteurs
 <span class="kw">LEFT</span> <span class="kw">JOIN</span> livres <span class="kw">ON</span> livres.auteur_id = auteurs.id
 <span class="kw">GROUP</span> <span class="kw">BY</span> auteurs.id;</pre>
+</div>
+</div>
+
+<div id="tab-sql-python" class="tab-content" role="tabpanel">
+<div class="concept">
+  <div class="concept-title"><svg class=ico aria-hidden=true><use href=#i-plug></use></svg> sqlite3, le lien entre Python et la base</div>
+  <div class="concept-body">
+    Jusqu'ici, tu tapais tes requêtes SQL toi-même. Dans un vrai programme, c'est ton code <strong>Python</strong> qui les envoie et qui récupère les résultats. Il faut pour cela une <strong>bibliothèque</strong> : pour SQLite, elle est déjà fournie avec Python, c'est le module <code>sqlite3</code>. Rien à installer, un <code>import sqlite3</code> suffit.<br><br>
+    On suit toujours les mêmes étapes : se <strong>connecter</strong> à la base, créer un <strong>curseur</strong>, <strong>exécuter</strong> des requêtes, puis <strong>valider</strong> les changements (<code>commit</code>) et <strong>fermer</strong> la connexion. La connexion représente la base ouverte, le curseur est l'objet qui envoie les requêtes et lit les résultats.<br><br>
+    Pour essayer les exemples, copie-les dans ton éditeur Python (Thonny, IDLE, VS Code...). Les premiers se suivent : chacun reprend le fichier <code>ecole.db</code> créé par le précédent.
+  </div>
+</div>
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-header-left"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="code-label">connexion.py</span></div>
+    <button class="copy-btn" data-click="copyCode(this)">Copier</button>
+  </div>
+  <pre><span class="kw">import</span> sqlite3
+
+<span class="cm"># 1. Se connecter : le fichier ecole.db est créé s'il n'existe pas encore</span>
+connexion = sqlite3.<span class="fn">connect</span>(<span class="str">"ecole.db"</span>)
+
+<span class="cm"># 2. Le curseur envoie les requêtes SQL et récupère les résultats</span>
+curseur = connexion.<span class="fn">cursor</span>()
+
+<span class="cm"># 3. Exécuter une requête : l'instruction SQL s'écrit dans une chaîne</span>
+curseur.<span class="fn">execute</span>(<span class="str">"""
+    CREATE TABLE IF NOT EXISTS eleves (
+        id INTEGER PRIMARY KEY,
+        nom TEXT NOT NULL,
+        age INTEGER,
+        classe TEXT,
+        moyenne REAL DEFAULT 0
+    )
+"""</span>)
+
+<span class="cm"># 4. Enregistrer les changements dans le fichier, puis fermer la connexion</span>
+connexion.<span class="fn">commit</span>()
+connexion.<span class="fn">close</span>()</pre>
+</div>
+<div class="callout callout-info">
+  <span class="callout-icon"><svg class=ico aria-hidden=true><use href=#i-compass></use></svg></span>
+  <span><code>sqlite3.connect("ecole.db")</code> crée le fichier <code>ecole.db</code> dans le dossier courant (en général celui de ton programme), ou l'ouvre s'il existe déjà. Avec <code>":memory:"</code> à la place du nom, la base vit seulement en mémoire et disparaît à la fin du programme : pratique pour tester.</span>
+</div>
+<div class="callout callout-tip">
+  <span class="callout-icon"><svg class=ico aria-hidden=true><use href=#i-lightbulb></use></svg></span>
+  <span><code>IF NOT EXISTS</code> évite une erreur quand tu relances le programme : sans lui, SQLite répond que la table existe déjà.</span>
+</div>
+<div class="concept">
+  <div class="concept-title"><svg class=ico aria-hidden=true><use href=#i-plus></use></svg> Ajouter, modifier, supprimer depuis Python</div>
+  <div class="concept-body">
+    Ce sont les mêmes instructions SQL que dans les onglets précédents, écrites dans une chaîne de caractères. Pour insérer plusieurs lignes d'un coup, <code>executemany</code> prend une liste de tuples. La colonne <code>id</code> est une clé primaire de type <code>INTEGER</code> : inutile de la donner, SQLite choisit le numéro suivant. Après l'exécution, <code>lastrowid</code> donne l'id de la dernière ligne insérée, et <code>rowcount</code> le nombre de lignes touchées par un <code>UPDATE</code> ou un <code>DELETE</code>.
+  </div>
+</div>
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-header-left"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="code-label">ecrire.py</span></div>
+    <button class="copy-btn" data-click="copyCode(this)">Copier</button>
+  </div>
+  <pre><span class="kw">import</span> sqlite3
+
+connexion = sqlite3.<span class="fn">connect</span>(<span class="str">"ecole.db"</span>)
+curseur = connexion.<span class="fn">cursor</span>()
+
+<span class="cm"># Ajouter une ligne : chaque ? est remplacé par une valeur du tuple, dans l'ordre</span>
+curseur.<span class="fn">execute</span>(
+    <span class="str">"INSERT INTO eleves (nom, age, classe, moyenne) VALUES (?, ?, ?, ?)"</span>,
+    (<span class="str">"Ada"</span>, <span class="num">17</span>, <span class="str">"Terminale A"</span>, <span class="num">15.5</span>)
+)
+<span class="builtin">print</span>(curseur.lastrowid)   <span class="cm"># Affiche 1 : l'id que SQLite a donné à Ada tout seul</span>
+
+<span class="cm"># Ajouter plusieurs lignes : executemany avec une liste de tuples</span>
+nouveaux = [
+    (<span class="str">"Linus"</span>, <span class="num">18</span>, <span class="str">"Terminale A"</span>, <span class="num">12.0</span>),
+    (<span class="str">"Grace"</span>, <span class="num">17</span>, <span class="str">"Terminale B"</span>, <span class="num">17.25</span>),
+    (<span class="str">"Alan"</span>, <span class="num">16</span>, <span class="str">"Seconde C"</span>, <span class="num">9.5</span>),
+]
+curseur.<span class="fn">executemany</span>(
+    <span class="str">"INSERT INTO eleves (nom, age, classe, moyenne) VALUES (?, ?, ?, ?)"</span>,
+    nouveaux
+)
+
+<span class="cm"># Modifier : rowcount donne le nombre de lignes touchées</span>
+curseur.<span class="fn">execute</span>(<span class="str">"UPDATE eleves SET moyenne = ? WHERE nom = ?"</span>, (<span class="num">13.5</span>, <span class="str">"Linus"</span>))
+<span class="builtin">print</span>(curseur.rowcount)    <span class="cm"># Affiche 1</span>
+
+<span class="cm"># Supprimer les élèves dont la moyenne est sous 10</span>
+curseur.<span class="fn">execute</span>(<span class="str">"DELETE FROM eleves WHERE moyenne &lt; ?"</span>, (<span class="num">10</span>,))
+<span class="builtin">print</span>(curseur.rowcount)    <span class="cm"># Affiche 1 (Alan)</span>
+
+connexion.<span class="fn">commit</span>()         <span class="cm"># Sans cette ligne, rien n'est enregistré dans le fichier</span>
+connexion.<span class="fn">close</span>()</pre>
+</div>
+<div class="callout callout-warn">
+  <span class="callout-icon"><svg class=ico aria-hidden=true><use href=#i-triangle-alert></use></svg></span>
+  <span>Sans <code>commit()</code>, rien n'est écrit dans le fichier. Le programme semble marcher, et un <code>SELECT</code> lancé dans le même programme voit même les nouvelles lignes, mais tout disparaît à la fermeture. Après un <code>INSERT</code>, un <code>UPDATE</code> ou un <code>DELETE</code>, pense à <code>connexion.commit()</code>.</span>
+</div>
+<div class="callout callout-tip">
+  <span class="callout-icon"><svg class=ico aria-hidden=true><use href=#i-lightbulb></use></svg></span>
+  <span>Tu relances le programme et les élèves apparaissent en double ? Le fichier garde tout d'une exécution à l'autre. Supprime <code>ecole.db</code> pour repartir de zéro.</span>
+</div>
+<div class="concept">
+  <div class="concept-title"><svg class=ico aria-hidden=true><use href=#i-shield></use></svg> Les ? : ne jamais coller du texte dans une requête</div>
+  <div class="concept-body">
+    Pour mettre une valeur dans une requête, on écrit un <code>?</code> à sa place et on donne les valeurs à part, dans un tuple. Ne construis jamais la requête en collant du texte (f-string, <code>+</code>, <code>format</code>) : si la valeur vient d'un utilisateur, il peut y glisser du SQL. Cette attaque s'appelle une <strong>injection SQL</strong>. Avec les <code>?</code>, sqlite3 traite la valeur comme une simple donnée, jamais comme du code.
+  </div>
+</div>
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-header-left"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="code-label">parametres.py</span></div>
+    <button class="copy-btn" data-click="copyCode(this)">Copier</button>
+  </div>
+  <pre><span class="kw">import</span> sqlite3
+
+connexion = sqlite3.<span class="fn">connect</span>(<span class="str">"ecole.db"</span>)
+curseur = connexion.<span class="fn">cursor</span>()
+
+nom = <span class="builtin">input</span>(<span class="str">"Nom de l'élève : "</span>)
+
+<span class="cm"># Mauvaise idée : le texte tapé est collé dans la requête</span>
+curseur.<span class="fn">execute</span>(<span class="str">f"SELECT * FROM eleves WHERE nom = '{nom}'"</span>)
+<span class="cm"># Si on tape  x' OR '1'='1  la condition devient toujours vraie :</span>
+<span class="cm"># la requête renvoie tous les élèves. C'est une injection SQL.</span>
+<span class="cm"># Même sans mauvaise intention, un nom comme O'Brien casse la requête.</span>
+
+<span class="cm"># Bonne méthode : le ? réserve la place, la valeur voyage à part dans un tuple</span>
+curseur.<span class="fn">execute</span>(<span class="str">"SELECT * FROM eleves WHERE nom = ?"</span>, (nom,))
+<span class="builtin">print</span>(curseur.<span class="fn">fetchall</span>())
+
+connexion.<span class="fn">close</span>()</pre>
+</div>
+<div class="callout callout-warn">
+  <span class="callout-icon"><svg class=ico aria-hidden=true><use href=#i-triangle-alert></use></svg></span>
+  <span>Un tuple d'un seul élément s'écrit avec une virgule : <code>(nom,)</code>. Sans la virgule, ce sont de simples parenthèses autour d'un texte, et sqlite3 lève une <code>ProgrammingError</code> dont le message commence par « Incorrect number of bindings supplied ».</span>
+</div>
+<div class="callout callout-info">
+  <span class="callout-icon"><svg class=ico aria-hidden=true><use href=#i-compass></use></svg></span>
+  <span>Les <code>?</code> ne remplacent que des valeurs. On ne peut pas en mettre à la place d'un nom de table ou de colonne.</span>
+</div>
+<div class="concept">
+  <div class="concept-title"><svg class=ico aria-hidden=true><use href=#i-search></use></svg> Lire les résultats d'un SELECT</div>
+  <div class="concept-body">
+    Après un <code>SELECT</code>, les lignes attendent dans le curseur. <code>fetchall()</code> les renvoie toutes dans une liste de tuples, <code>fetchone()</code> renvoie la ligne suivante, ou <code>None</code> s'il n'y en a plus, et on peut aussi parcourir le curseur directement avec une boucle <code>for</code>.
+  </div>
+</div>
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-header-left"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="code-label">lire.py</span></div>
+    <button class="copy-btn" data-click="copyCode(this)">Copier</button>
+  </div>
+  <pre><span class="kw">import</span> sqlite3
+
+connexion = sqlite3.<span class="fn">connect</span>(<span class="str">"ecole.db"</span>)
+curseur = connexion.<span class="fn">cursor</span>()
+
+curseur.<span class="fn">execute</span>(
+    <span class="str">"SELECT nom, moyenne FROM eleves WHERE moyenne &gt;= ? ORDER BY moyenne DESC"</span>,
+    (<span class="num">12</span>,)
+)
+
+<span class="cm"># fetchall : toutes les lignes, dans une liste de tuples</span>
+lignes = curseur.<span class="fn">fetchall</span>()
+<span class="builtin">print</span>(lignes)              <span class="cm"># Affiche [('Grace', 17.25), ('Ada', 15.5), ('Linus', 13.5)]</span>
+
+<span class="cm"># Chaque ligne est un tuple : on le déballe directement dans la boucle</span>
+<span class="kw">for</span> nom, moyenne <span class="kw">in</span> lignes:
+    <span class="builtin">print</span>(nom, <span class="str">"a"</span>, moyenne)
+
+<span class="cm"># fetchone : une seule ligne (ou None s'il n'y a aucun résultat)</span>
+curseur.<span class="fn">execute</span>(<span class="str">"SELECT COUNT(*) FROM eleves"</span>)
+total = curseur.<span class="fn">fetchone</span>()[<span class="num">0</span>]
+<span class="builtin">print</span>(total)               <span class="cm"># Affiche 3</span>
+
+<span class="cm"># On peut aussi parcourir le curseur directement, ligne après ligne</span>
+<span class="kw">for</span> ligne <span class="kw">in</span> curseur.<span class="fn">execute</span>(<span class="str">"SELECT nom, classe FROM eleves"</span>):
+    <span class="builtin">print</span>(ligne)           <span class="cm"># Une ligne par tour, par exemple ('Ada', 'Terminale A')</span>
+
+connexion.<span class="fn">close</span>()</pre>
+</div>
+<div class="callout callout-warn">
+  <span class="callout-icon"><svg class=ico aria-hidden=true><use href=#i-triangle-alert></use></svg></span>
+  <span>Un curseur se vide en se lisant : un second <code>fetchall()</code> sur la même requête renvoie une liste vide. Si tu as besoin du résultat plusieurs fois, garde-le dans une variable.</span>
+</div>
+<div class="callout callout-tip">
+  <span class="callout-icon"><svg class=ico aria-hidden=true><use href=#i-lightbulb></use></svg></span>
+  <span>Par défaut, une ligne est un tuple qu'on lit par position (<code>ligne[1]</code>). Pour lire par nom de colonne, écris <code>connexion.row_factory = sqlite3.Row</code> juste après la connexion, avant de créer le curseur : tu peux alors écrire <code>ligne["moyenne"]</code>.</span>
+</div>
+<div class="concept">
+  <div class="concept-title"><svg class=ico aria-hidden=true><use href=#i-bug></use></svg> Attraper les erreurs et protéger les écritures</div>
+  <div class="concept-body">
+    Une requête peut échouer : table inexistante, contrainte violée, faute de frappe. Python lève alors une exception du module <code>sqlite3</code>, qu'on attrape avec <code>try</code> et <code>except</code>. Les principales :<br>
+    <code>sqlite3.OperationalError</code> : problème avec la requête ou la base (table inexistante, faute de syntaxe).<br>
+    <code>sqlite3.IntegrityError</code> : une contrainte n'est pas respectée (<code>NOT NULL</code>, <code>UNIQUE</code>, clé étrangère...).<br>
+    <code>sqlite3.ProgrammingError</code> : mauvaise utilisation du module (mauvais nombre de valeurs pour les <code>?</code>, connexion déjà fermée).<br>
+    <code>sqlite3.Error</code> les attrape toutes d'un coup.<br><br>
+    Comme dans l'onglet précédent, SQLite ne vérifie les clés étrangères que si on les active, et il faut le refaire à chaque nouvelle connexion avec <code>PRAGMA foreign_keys = ON</code>. Si une erreur survient au milieu de plusieurs écritures, <code>rollback()</code> annule tout ce qui n'a pas encore été validé.
+  </div>
+</div>
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-header-left"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="code-label">erreurs.py</span></div>
+    <button class="copy-btn" data-click="copyCode(this)">Copier</button>
+  </div>
+  <pre><span class="kw">import</span> sqlite3
+
+connexion = sqlite3.<span class="fn">connect</span>(<span class="str">":memory:"</span>)
+curseur = connexion.<span class="fn">cursor</span>()
+
+<span class="cm"># SQLite ne vérifie pas les clés étrangères par défaut : à activer à chaque connexion</span>
+curseur.<span class="fn">execute</span>(<span class="str">"PRAGMA foreign_keys = ON"</span>)
+
+curseur.<span class="fn">execute</span>(<span class="str">"CREATE TABLE auteurs (id INTEGER PRIMARY KEY, nom TEXT NOT NULL)"</span>)
+curseur.<span class="fn">execute</span>(<span class="str">"""
+    CREATE TABLE livres (
+        id INTEGER PRIMARY KEY,
+        titre TEXT NOT NULL,
+        annee INTEGER,
+        auteur_id INTEGER,
+        FOREIGN KEY (auteur_id) REFERENCES auteurs(id)
+    )
+"""</span>)
+curseur.<span class="fn">execute</span>(<span class="str">"INSERT INTO auteurs VALUES (1, 'Hugo')"</span>)
+
+<span class="kw">try</span>:
+    <span class="cm"># L'auteur 99 n'existe pas : la base refuse cette ligne</span>
+    curseur.<span class="fn">execute</span>(<span class="str">"INSERT INTO livres VALUES (1, 'Livre fantome', 2000, 99)"</span>)
+    connexion.<span class="fn">commit</span>()
+<span class="kw">except</span> sqlite3.IntegrityError <span class="kw">as</span> erreur:
+    connexion.<span class="fn">rollback</span>()                 <span class="cm"># Annule ce qui était en cours</span>
+    <span class="builtin">print</span>(<span class="str">"Refusé :"</span>, erreur)            <span class="cm"># Affiche Refusé : FOREIGN KEY constraint failed</span>
+
+<span class="cm"># Avec with, commit automatique à la fin du bloc, ou rollback si une erreur survient</span>
+<span class="kw">with</span> connexion:
+    curseur.<span class="fn">execute</span>(<span class="str">"INSERT INTO auteurs VALUES (2, 'Zola')"</span>)
+    curseur.<span class="fn">execute</span>(<span class="str">"INSERT INTO livres VALUES (2, 'Germinal', 1885, 2)"</span>)
+
+connexion.<span class="fn">close</span>()          <span class="cm"># Le with ne ferme pas la connexion : on le fait nous-mêmes</span></pre>
+</div>
+<div class="callout callout-info">
+  <span class="callout-icon"><svg class=ico aria-hidden=true><use href=#i-compass></use></svg></span>
+  <span>Le bloc <code>with connexion:</code> valide tout seul à la sortie, ou annule si une exception a eu lieu. Il ne ferme pas la connexion : <code>close()</code> reste à faire.</span>
+</div>
+<div class="concept">
+  <div class="concept-title"><svg class=ico aria-hidden=true><use href=#i-puzzle></use></svg> Ranger les requêtes dans des fonctions</div>
+  <div class="concept-body">
+    Dans un vrai programme, les requêtes sont rangées dans des fonctions : chacune reçoit la connexion et ses paramètres, envoie la requête avec des <code>?</code> et renvoie le résultat. Ici, <code>connexion.execute(...)</code> est un raccourci : il crée un curseur à ta place et le renvoie.
+  </div>
+</div>
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-header-left"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="code-label">programme.py</span></div>
+    <button class="copy-btn" data-click="copyCode(this)">Copier</button>
+  </div>
+  <pre><span class="kw">import</span> sqlite3
+
+<span class="kw">def</span> <span class="fn">creer_base</span>(nom_fichier):
+    connexion = sqlite3.<span class="fn">connect</span>(nom_fichier)
+    connexion.<span class="fn">execute</span>(<span class="str">"""
+        CREATE TABLE IF NOT EXISTS eleves (
+            id INTEGER PRIMARY KEY,
+            nom TEXT NOT NULL,
+            classe TEXT,
+            moyenne REAL DEFAULT 0
+        )
+    """</span>)
+    connexion.<span class="fn">commit</span>()
+    <span class="kw">return</span> connexion
+
+<span class="kw">def</span> <span class="fn">ajouter_eleve</span>(connexion, nom, classe, moyenne):
+    connexion.<span class="fn">execute</span>(
+        <span class="str">"INSERT INTO eleves (nom, classe, moyenne) VALUES (?, ?, ?)"</span>,
+        (nom, classe, moyenne)
+    )
+    connexion.<span class="fn">commit</span>()
+
+<span class="kw">def</span> <span class="fn">moyenne_de_la_classe</span>(connexion, classe):
+    curseur = connexion.<span class="fn">execute</span>(
+        <span class="str">"SELECT AVG(moyenne) FROM eleves WHERE classe = ?"</span>, (classe,)
+    )
+    <span class="kw">return</span> curseur.<span class="fn">fetchone</span>()[<span class="num">0</span>]
+
+<span class="kw">def</span> <span class="fn">meilleurs</span>(connexion, n):
+    curseur = connexion.<span class="fn">execute</span>(
+        <span class="str">"SELECT nom, moyenne FROM eleves ORDER BY moyenne DESC LIMIT ?"</span>, (n,)
+    )
+    <span class="kw">return</span> curseur.<span class="fn">fetchall</span>()
+
+<span class="cm"># Programme principal : ":memory:" pour tester sans créer de fichier</span>
+base = <span class="fn">creer_base</span>(<span class="str">":memory:"</span>)
+<span class="fn">ajouter_eleve</span>(base, <span class="str">"Ada"</span>, <span class="str">"Terminale A"</span>, <span class="num">15.5</span>)
+<span class="fn">ajouter_eleve</span>(base, <span class="str">"Linus"</span>, <span class="str">"Terminale A"</span>, <span class="num">13.5</span>)
+<span class="fn">ajouter_eleve</span>(base, <span class="str">"Grace"</span>, <span class="str">"Terminale B"</span>, <span class="num">17.25</span>)
+
+<span class="builtin">print</span>(<span class="fn">moyenne_de_la_classe</span>(base, <span class="str">"Terminale A"</span>))   <span class="cm"># Affiche 14.5</span>
+<span class="builtin">print</span>(<span class="fn">meilleurs</span>(base, <span class="num">2</span>))                          <span class="cm"># Affiche [('Grace', 17.25), ('Ada', 15.5)]</span>
+base.<span class="fn">close</span>()</pre>
+</div>
+<div class="callout callout-why">
+  <span class="callout-icon"><svg class=ico aria-hidden=true><use href=#i-target></use></svg></span>
+  <span>Ce schéma revient dans tous les programmes qui utilisent sqlite3 : <code>connect</code>, <code>cursor</code>, <code>execute</code> avec des <code>?</code>, <code>commit</code> si on a écrit quelque chose, puis <code>close</code>.</span>
 </div>
 </div>
 
