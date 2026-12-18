@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0d1117">
+  <title>nsi-python, session verrouillée</title>
+  <!-- Pas de script ni de style inline : compatible avec une CSP stricte (script-src 'self') -->
+  <link rel="stylesheet" href="/gate/gate.css">
+</head>
+<body>
+  <main class="win" id="win">
+    <header class="bar">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="tab">zsh, nsi-python</span>
+      <button class="skip" id="skip" type="button">Passer l’intro (Échap)</button>
+    </header>
+
+    <section class="term" id="term" aria-live="polite">
+      <div id="out"></div>
+      <form class="prompt" id="form" hidden>
+        <span class="ps" aria-hidden="true"><span class="path">~/nsi-python</span> <span class="ok">❯</span></span>
+        <input id="pw" name="password" type="password" autocomplete="current-password"
+               autocapitalize="off" spellcheck="false" maxlength="200" required aria-label="Mot de passe du site">
+        <button type="submit">Entrer</button>
+      </form>
+      <noscript><div class="l err">JavaScript est nécessaire pour déverrouiller le site.</div></noscript>
+    </section>
+
+    <footer class="status">
+      <span class="warn" id="state">verrouillé</span>
+      <span>main</span><span class="grow"></span><span>Python 3.12</span><span>UTF-8</span>
+    </footer>
+  </main>
+  <script src="/gate/gate.js" defer></script>
+</body>
+</html>
