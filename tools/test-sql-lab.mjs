@@ -4,8 +4,9 @@
 // et exécute le code Python tel qu'il est dans le worker. Lancement : node tools/test-sql-lab.mjs
 // Code de sortie 1 s'il y a au moins un ECHEC.
 
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,8 +22,14 @@ const worker = readFileSync(join(RACINE, 'pyodide-worker.js'), 'utf8');
 const m = worker.match(/const LAB_PY = String\.raw`([\s\S]*?)`;/);
 if (!m) { console.log('  ECHEC    LAB_PY introuvable dans pyodide-worker.js'); process.exit(1); }
 
-const { loadPyodide } = createRequire(import.meta.url)(PYODIDE + 'pyodide.js');
-const py = await loadPyodide({ indexURL: PYODIDE });
+// Pyodide (pyodide.js et pyodide.asm.js) est du JavaScript CommonJS/navigateur. Depuis que package.json déclare
+// "type": "module" (pour le middleware de la gate), Node lirait ces fichiers comme des modules ES et ne trouverait plus
+// ni loadPyodide ni require. On les exécute donc depuis une copie temporaire, hors du périmètre de ce package.json.
+const COPIE = mkdtempSync(join(tmpdir(), 'nsi-pyodide-'));
+process.on('exit', () => rmSync(COPIE, { recursive: true, force: true }));
+cpSync(PYODIDE, COPIE, { recursive: true });
+const { loadPyodide } = createRequire(import.meta.url)(join(COPIE, 'pyodide.js'));
+const py = await loadPyodide({ indexURL: COPIE + '/' });
 await py.loadPackage('sqlite3');
 py.runPython(m[1]);
 

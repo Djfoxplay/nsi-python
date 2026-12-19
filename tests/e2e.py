@@ -7,15 +7,19 @@ Ce que fait ce script :
      (cleanUrls + en-têtes de vercel.json, donc la vraie politique CSP) ;
   2. il pilote un vrai Chromium (Playwright) : chargement, navigation, console Python,
      bouton « Arrêter », tous les exercices (solution ET code de départ), sauvegarde,
-     hors-ligne et mise à jour de la PWA, accessibilité de base.
+     hors-ligne et mise à jour de la PWA, accessibilité de base ;
+  3. groupes gate et gate-sw : ils lancent tests/gate-server.mjs (le vrai middleware et la vraie fonction
+     d'authentification, mots de passe de TEST) et testent la page de mot de passe, la session et le service worker.
 
 Installation (une seule fois) :  pip install playwright   puis   playwright install chromium
 Lancement :   python tests/e2e.py                  (tous les groupes)
               python tests/e2e.py console pwa      (seulement certains groupes)
-Groupes : chargement, console, exercices, persistance, pwa, acces, sql
+Groupes : chargement, console, exercices, persistance, pwa, acces, sql, gate, gate-sw
 Option : AXE_JS=/chemin/vers/axe.min.js active l'audit d'accessibilité automatique (axe-core).
 Rien n'est envoyé sur internet : tout tourne en local.
 """
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -554,8 +558,432 @@ def groupe_sql(nav, base, site):
     ctx2.close()
 
 
+# ---------------------------------------------------------------- gate (mot de passe)
+# Ces groupes lancent tests/gate-server.mjs : un serveur Node qui exécute le VRAI middleware.js et le VRAI api/auth.js
+# du dépôt (mots de passe de TEST définis ici, jamais ceux du vrai site). Ils testent la gate dans Chromium.
+MDP_TEST = 'mot-de-passe-e2e'
+SECRET_TEST = 'secret-e2e-' + os.urandom(8).hex()
+CAPTURES = Path(tempfile.gettempdir()) / 'nsi-gate-captures'
+
+
+class ServeurGate:
+    """Serveur Node de la gate. sw_ancien : fichier sw.js d'avant la correction (test de migration)."""
+
+    def __init__(self, sw_ancien=None):
+        env = dict(os.environ, SITE_PASSWORD=MDP_TEST, SESSION_SECRET=SECRET_TEST)
+        if sw_ancien:
+            env['SW_ANCIEN'] = str(sw_ancien)
+        self.proc = subprocess.Popen(['node', 'tests/gate-server.mjs', '--port', '0', '--hooks'], cwd=RACINE, env=env,
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        minuteur = threading.Timer(25, self.proc.kill)
+        minuteur.start()
+        self.port, self.sortie = None, ''
+        for ligne in self.proc.stdout:
+            self.sortie += ligne
+            m = re.match(r'LISTENING (\d+)', ligne)
+            if m:
+                self.port = int(m.group(1))
+                break
+        minuteur.cancel()
+        if not self.port:
+            raise RuntimeError('le serveur de test de la gate ne démarre pas (as-tu lancé « npm install » ?) : ' + self.sortie[-300:])
+        threading.Thread(target=lambda: [None for _ in self.proc.stdout], daemon=True).start()  # vide le tuyau
+        self.base = f'http://127.0.0.1:{self.port}'
+
+    def ancien_sw(self, actif):
+        import urllib.request
+        urllib.request.urlopen(f"{self.base}/__test/sw/{'ancien' if actif else 'nouveau'}").read()
+
+    def arreter(self):
+        self.proc.terminate()
+        try:
+            self.proc.wait(5)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+
+
+def jeton_test(exp, secret=None):
+    """Cookie de session fabriqué avec le secret de TEST (pour simuler un cookie expiré ou altéré)."""
+    mac = hmac.new((secret or SECRET_TEST).encode(), str(exp).encode(), hashlib.sha256).hexdigest()
+    return f'{exp}.{mac}'
+
+
+def contexte_gate(nav, base, ip, **opts):
+    """Contexte de test : une adresse IP à lui (les essais ratés sont comptés par IP), animations réduites par défaut."""
+    options = dict(extra_http_headers={'x-forwarded-for': ip}, reduced_motion='reduce')
+    options.update(opts)
+    ctx, page, j = nouvelle_page(nav, **options)
+    page.requetes = []
+    page.on('request', lambda r: page.requetes.append(urlsplit(r.url).path))
+    return ctx, page, j
+
+
+def est_gate(page):
+    return 'accès protégé' in page.title() and page.locator('#win').count() == 1 and page.locator('[data-testid=hero-title]').count() == 0
+
+
+def est_accueil(page):
+    return page.locator('[data-testid=hero-title]').count() == 1 and page.locator('#win').count() == 0
+
+
+def attendre_gate(page, delai=25000):
+    page.wait_for_selector('#form:not([hidden])', timeout=delai)
+
+
+def attendre_accueil(page, delai=45000):
+    # « attached » et non « visible » : avec un lien profond (#exercices) l'accueil est masqué au profit de la section demandée
+    page.wait_for_selector('[data-testid=hero-title]', state='attached', timeout=delai)
+    try:
+        page.wait_for_selector('[data-testid=intro-loader]', state='hidden', timeout=30000)
+    except PWTimeout:
+        pass
+
+
+def saisir(page, mdp):
+    page.fill('#pw', mdp)
+    page.press('#pw', 'Enter')
+
+
+def groupe_gate(nav, base, site):
+    try:
+        srv = ServeurGate()
+    except RuntimeError as e:
+        verifier('Gate', 'serveur de test de la gate', None, str(e))
+        return
+    try:
+        _gate_scenarios(nav, srv)
+    finally:
+        srv.arreter()
+
+
+def _gate_scenarios(nav, srv):
+    b = srv.base
+    # ---- 1. visiteur sans session : la gate remplace tout, y compris les adresses directes
+    ctx, page, j = contexte_gate(nav, b, '10.0.1.1')
+    rep = page.goto(b + '/', wait_until='load')
+    attendre_gate(page)
+    verifier('Gate', 'sans session, « / » affiche la gate (statut 200)', rep.status == 200 and est_gate(page), f'{rep.status} {page.title()!r}')
+    en_tetes = {k.lower(): v for k, v in rep.headers.items()}
+    verifier('Gate', 'la gate n\'est jamais mise en cache et n\'est pas indexée',
+             en_tetes.get('cache-control') == 'no-store' and 'noindex' in en_tetes.get('x-robots-tag', ''), json.dumps({k: en_tetes.get(k) for k in ('cache-control', 'x-robots-tag')}))
+    verifier('Gate', 'la CSP du site s\'applique aussi à la gate', "script-src 'self'" in en_tetes.get('content-security-policy', ''))
+    verifier('Gate', 'aucun fichier du site n\'est demandé avant la saisie du mot de passe',
+             not any(p in ('/app.js', '/lessons.js', '/exercises.js', '/style.css', '/index.html') for p in page.requetes), str(page.requetes))
+    # la gate ne doit produire aucune erreur (polices, CSP, scripts)
+    page.wait_for_timeout(500)
+    verifier('Gate', 'aucune erreur JS, console, requête échouée ni statut >= 400 sur la gate',
+             not any(j[c] for c in j), json.dumps(j, ensure_ascii=False)[:300])
+    verifier('Gate', 'les polices du site (Geist Mono, Bricolage) sont chargées sur la gate',
+             page.evaluate("document.fonts.ready.then(() => document.fonts.check(\"14px 'Geist Mono'\") && document.fonts.check(\"800 16px 'Bricolage Grotesque'\"))"))
+    for chemin in ('/index.html', '/?utm=test', '/inconnu', '/#cours', '/cours'):
+        page.goto(b + chemin, wait_until='load')
+        verifier('Gate', f'sans session, {chemin} affiche la gate', est_gate(page), page.title())
+    ctx.close()
+
+    # ---- 2. fichiers : refus 401 (jamais de HTML à la place d'un script ou d'une image)
+    ctx, page, j = contexte_gate(nav, b, '10.0.1.2')
+    refus = []
+    for chemin in ('/app.js', '/lessons.js', '/exercises.js', '/style.css', '/features.js', '/pwa.js', '/vendor/pyodide/pyodide.asm.js',
+                   '/assets/', '/llms-full.txt', '/package.json', '/middleware.js', '/lib/session.js', '/api/auth.js', '/tests/e2e.py',
+                   '/gate/..%2fapp.js', '/gate/%2e%2e/app.js', '/gate%2f..%2fapp.js'):
+        r = ctx.request.get(b + chemin, max_redirects=0)
+        type_ = r.headers.get('content-type', '')
+        if not (r.status == 401 and type_.startswith('text/plain')) and not (chemin == '/assets/' and 'text/html' in type_):
+            refus.append(f'{chemin} -> {r.status} {type_}')
+    verifier('Gate', 'sans session, aucun fichier du site n\'est servi (401 en texte, jamais de HTML ni de contenu)', not refus, '; '.join(refus))
+    publics = []
+    for chemin, type_ in (('/mentions-legales', 'text/html'), ('/confidentialite', 'text/html'), ('/legal.css', 'text/css'), ('/fonts.css', 'text/css'),
+                          ('/THIRD_PARTY_NOTICES.txt', 'text/plain'), ('/robots.txt', 'text/plain'), ('/sitemap.xml', 'xml'), ('/llms.txt', 'text/plain'),
+                          ('/manifest.webmanifest', 'manifest'), ('/sw.js', 'javascript'), ('/og-image.png', 'image/png'), ('/icons/icon-192.png', 'image/png'),
+                          ('/gate/gate.js', 'javascript'), ('/gate/gate.css', 'text/css')):
+        r = ctx.request.get(b + chemin, max_redirects=0)
+        if r.status != 200 or type_ not in r.headers.get('content-type', ''):
+            publics.append(f"{chemin} -> {r.status} {r.headers.get('content-type', '')}")
+    verifier('Gate', 'sans session, ce qui doit rester public l\'est (pages légales, licences, styles, polices, sw.js, aperçu de partage)', not publics, '; '.join(publics))
+    r = ctx.request.get(b + '/sw.js')
+    verifier('Gate', '/sw.js est du JavaScript (un service worker déjà installé peut donc se mettre à jour)', 'javascript' in r.headers.get('content-type', '') and 'caches.open' in r.text())
+    r = ctx.request.get(b + '/gate/session')
+    verifier('Gate', 'la sonde /gate/session répond 401 sans session', r.status == 401)
+    ctx.close()
+
+    # ---- 3. pages légales lisibles sans mot de passe, avec leur mise en forme
+    ctx, page, j = contexte_gate(nav, b, '10.0.1.3')
+    for chemin, titre in (('/mentions-legales', 'Mentions légales'), ('/confidentialite', 'Politique de confidentialité')):
+        page.goto(b + chemin, wait_until='load')
+        page.evaluate('document.fonts.ready')
+        fond = page.evaluate('getComputedStyle(document.body).backgroundColor')
+        police = page.evaluate("getComputedStyle(document.querySelector('h1')).fontFamily")
+        verifier('Gate', f'{chemin} sans session : page lisible et mise en forme',
+                 titre in page.inner_text('h1') and fond == 'rgb(13, 13, 15)' and 'Bricolage' in police, f'{fond} {police}')
+    verifier('Gate', 'les pages légales ne produisent ni erreur ni ressource refusée sans session', not any(j[c] for c in j), json.dumps(j, ensure_ascii=False)[:300])
+    verifier('Gate', 'la confidentialité décrit le cookie de session', 'nsi_session' in page.content())
+    ctx.close()
+
+    # ---- 4. mauvais mot de passe, puis blocage
+    ctx, page, j = contexte_gate(nav, b, '10.0.1.4')
+    page.goto(b + '/', wait_until='load')
+    attendre_gate(page)
+    saisir(page, 'pas-le-bon')
+    page.wait_for_selector('.err', timeout=15000)
+    verifier('Gate', 'mauvais mot de passe : message d\'erreur, la gate reste affichée',
+             'PermissionError' in page.inner_text('#out') and '4 essais restants' in page.inner_text('#out') and est_gate(page))
+    verifier('Gate', 'mauvais mot de passe : le champ est vidé et garde le focus', page.input_value('#pw') == '' and page.evaluate('document.activeElement.id') == 'pw')
+    verifier('Gate', 'mauvais mot de passe : aucun cookie posé', not [c for c in ctx.cookies() if c['name'] == 'nsi_session'])
+    for _ in range(4):
+        n = page.locator('.err').count()
+        saisir(page, 'toujours-faux')
+        page.wait_for_function('n => document.querySelectorAll(".err").length > n', arg=n, timeout=15000)
+    saisir(page, MDP_TEST)
+    page.wait_for_function('() => document.querySelector("#out").innerText.includes("RateLimitError")', timeout=15000)
+    verifier('Gate', 'après 5 échecs, même le bon mot de passe est refusé un moment (RateLimitError)', est_gate(page) and not [c for c in ctx.cookies() if c['name'] == 'nsi_session'])
+    verifier('Gate', 'aucune erreur JS pendant les essais ratés', not j['erreurs JS'], json.dumps(j['erreurs JS'])[:200])
+    ctx.close()
+
+    # ---- 5. bon mot de passe : accueil, cookie, rechargement, nouvelle session, expiration
+    ctx, page, j = contexte_gate(nav, b, '10.0.1.5')
+    page.goto(b + '/#exercices', wait_until='load')
+    attendre_gate(page)
+    saisir(page, MDP_TEST)
+    attendre_accueil(page)
+    verifier('Gate', 'bon mot de passe : l\'accueil s\'affiche à la même adresse, sans quitter la page', est_accueil(page) and urlsplit(page.url).path == '/', page.url)
+    cookie = next((c for c in ctx.cookies() if c['name'] == 'nsi_session'), None)
+    duree = (cookie['expires'] - time.time()) / 86400 if cookie else 0
+    verifier('Gate', 'cookie de session : HttpOnly, Secure, SameSite=Lax, 7 jours',
+             bool(cookie) and cookie['httpOnly'] and cookie['secure'] and cookie['sameSite'] == 'Lax' and 6.9 < duree < 7.1, json.dumps(cookie)[:200] if cookie else 'absent')
+    verifier('Gate', 'le cookie de session est invisible pour JavaScript', 'nsi_session' not in page.evaluate('document.cookie'))
+    verifier('Gate', 'après connexion, le lien profond (#exercices) est conservé et la section demandée s\'affiche',
+             page.evaluate('location.hash') == '#exercices' and page.locator('#section-exercices').is_visible())
+    for chemin in ('/', '/index.html', '/#console'):
+        page.goto(b + chemin, wait_until='load')
+        page.wait_for_timeout(300)
+        verifier('Gate', f'avec session, {chemin} affiche le site', est_accueil(page), page.title())
+    page.reload(wait_until='load')
+    verifier('Gate', 'avec session, le rechargement garde le site', est_accueil(page))
+    # fetch() du navigateur : il envoie le cookie HttpOnly (l'API de test de Playwright ne renvoie pas un cookie Secure en http)
+    r = page.evaluate("fetch('/app.js').then(r => [r.status, r.headers.get('content-type')])")
+    verifier('Gate', 'avec session, les fichiers sont servis', r[0] == 200 and 'javascript' in r[1], str(r))
+    verifier('Gate', 'la sonde /gate/session répond 204 avec session', page.evaluate("fetch('/gate/session', {cache: 'no-store'}).then(r => r.status)") == 204)
+    verifier('Gate', 'aucune erreur ni ressource manquante sur le site après connexion', not any(j[c] for c in j), json.dumps(j, ensure_ascii=False)[:300])
+    # nouvelle session (autre fenêtre privée) : la gate revient
+    ctx2, page2, _ = contexte_gate(nav, b, '10.0.1.6')
+    page2.goto(b + '/', wait_until='load')
+    verifier('Gate', 'une nouvelle session (sans cookie) revoit la gate', est_gate(page2), page2.title())
+    ctx2.close()
+    # expiration, cookie altéré, cookie supprimé
+    for nom, valeur in (('cookie expiré', jeton_test(int(time.time()) - 60)), ('cookie signé avec un autre secret', jeton_test(int(time.time()) + 3600, 'autre-secret')),
+                        ('cookie mal formé', 'nimporte-quoi')):
+        ctx.clear_cookies()
+        ctx.add_cookies([{'name': 'nsi_session', 'value': valeur, 'url': b}])
+        page.goto(b + '/', wait_until='load')
+        verifier('Gate', f'{nom} : la gate revient', est_gate(page), page.title())
+    ctx.add_cookies([{'name': 'nsi_session', 'value': jeton_test(int(time.time()) + 3600), 'url': b}])
+    page.goto(b + '/', wait_until='load')
+    verifier('Gate', 'un cookie valide fabriqué avec le secret de test est accepté (la vérification est bien celle du serveur)', est_accueil(page))
+    ctx.clear_cookies()
+    page.reload(wait_until='load')
+    verifier('Gate', 'cookie supprimé : la gate revient au rechargement', est_gate(page))
+    ctx.close()
+
+    # ---- 6. animation complète (sans animations réduites) et bouton « Passer »
+    ctx, page, j = contexte_gate(nav, b, '10.0.1.7', reduced_motion='no-preference')
+    t0 = time.time()
+    page.goto(b + '/', wait_until='load')
+    page.wait_for_timeout(1500)
+    verifier('Gate', 'animation : le formulaire n\'apparaît pas tout de suite', page.locator('#form').is_hidden())
+    verifier('Gate', 'animation : le bouton « Passer l\'intro » est visible et assez grand', page.locator('#skip').is_visible() and page.locator('#skip').bounding_box()['height'] >= 30)
+    page.click('#skip')
+    page.wait_for_selector('#form:not([hidden])', timeout=5000)
+    verifier('Gate', 'animation : « Passer » affiche aussitôt la question et le champ', 'mot de passe du site' in page.inner_text('#out') and page.evaluate('document.activeElement.id') == 'pw', f'{time.time() - t0:.1f} s')
+    page.goto(b + '/', wait_until='load')
+    attendre_gate(page, 6000)
+    verifier('Gate', 'l\'intro déjà vue n\'est pas rejouée pendant la visite (sessionStorage)', page.locator('#form').is_visible())
+    ctx.close()
+    ctx, page, j = contexte_gate(nav, b, '10.0.1.8', reduced_motion='no-preference')
+    page.goto(b + '/', wait_until='load')
+    page.keyboard.press('Escape')
+    page.wait_for_selector('#form:not([hidden])', timeout=5000)
+    verifier('Gate', 'animation : la touche Échap passe l\'intro', True)
+    ctx.close()
+
+    # ---- 7. clavier et lecteur d'écran
+    ctx, page, j = contexte_gate(nav, b, '10.0.1.9')
+    page.goto(b + '/', wait_until='load')
+    attendre_gate(page)
+    ordre = []
+    page.focus('#pw')
+    for _ in range(4):
+        ordre.append(page.evaluate("document.activeElement.id || document.activeElement.textContent.trim() || document.activeElement.tagName"))
+        page.keyboard.press('Tab')
+    verifier('Gate', 'ordre de tabulation : champ, Entrer, Mentions légales, Confidentialité', ordre == ['pw', 'Entrer', 'Mentions légales', 'Confidentialité'], str(ordre))
+    page.focus('#pw')
+    page.keyboard.press('Tab')
+    contour = page.evaluate("getComputedStyle(document.activeElement).outlineStyle + ' ' + getComputedStyle(document.activeElement).outlineWidth")
+    verifier('Gate', 'le focus clavier est visible (contour)', contour.startswith('solid') and not contour.endswith(' 0px'), contour)
+    verifier('Gate', 'le champ a un nom accessible et un type password',
+             page.get_attribute('#pw', 'aria-label') == 'Mot de passe du site' and page.get_attribute('#pw', 'type') == 'password')
+    verifier('Gate', 'la gate a un h1, un repère main et une zone d\'annonce pour lecteur d\'écran',
+             page.locator('h1').count() == 1 and page.locator('main').count() == 1 and page.get_attribute('#sr', 'role') == 'status' and 'Saisis le mot de passe' in page.inner_text('#sr'))
+    verifier('Gate', 'les liens légaux de la gate fonctionnent sans mot de passe',
+             page.get_attribute('a[href="/mentions-legales"]', 'href') == '/mentions-legales' and ctx.request.get(b + '/confidentialite').status == 200)
+    ctx.close()
+
+    # ---- 8. mise en page sur téléphone et ordinateur
+    CAPTURES.mkdir(exist_ok=True)
+    tailles = [('android-petit', 360, 740, True), ('iphone-14', 390, 844, True), ('samsung-s', 412, 915, True),
+               ('paysage-844x390', 844, 390, True), ('tablette', 820, 1180, True), ('bureau', 1280, 900, False)]
+    for nom, w, h, mobile in tailles:
+        ctx, page, j = contexte_gate(nav, b, '10.0.2.' + str(10 + len(nom)), viewport={'width': w, 'height': h}, is_mobile=mobile, has_touch=mobile, device_scale_factor=2 if mobile else 1)
+        page.goto(b + '/', wait_until='load')
+        attendre_gate(page)
+        page.evaluate('document.fonts.ready')
+        mesure = page.evaluate("""() => { const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect();
+            return {x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom}; };
+          return { debord: document.documentElement.scrollWidth - window.innerWidth, vw: innerWidth, vh: innerHeight,
+                   pw: r('#pw'), go: r('.go'), win: r('#win'), liens: [...document.querySelectorAll('.status a')].map(a => { const b = a.getBoundingClientRect(); return [b.height, b.bottom]; }) }; }""")
+        dans_ecran = mesure['pw'] and mesure['go'] and mesure['pw']['b'] <= mesure['vh'] + 1 and mesure['go']['b'] <= mesure['vh'] + 1 and mesure['go']['r'] <= mesure['vw'] + 1
+        tactile_ok = (not mobile) or (mesure['go']['h'] >= 44 and mesure['pw']['h'] >= 44 and all(l[0] >= 24 for l in mesure['liens']))
+        verifier('Gate', f'{nom} ({w}x{h}) : pas de débordement horizontal, champ et bouton entièrement visibles, cibles tactiles assez grandes',
+                 mesure['debord'] <= 0 and bool(dans_ecran) and bool(tactile_ok), json.dumps(mesure)[:300])
+        page.screenshot(path=str(CAPTURES / f'gate-{nom}.png'))
+        if nom == 'iphone-14':
+            page.fill('#pw', 'abcdef')
+            avant = page.evaluate('[window.scrollX, window.scrollY]')
+            page.screenshot(path=str(CAPTURES / 'gate-iphone-14-saisie.png'))
+            verifier('Gate', 'téléphone : la saisie ne fait pas défiler ni zoomer la page', avant == [0, 0] and page.evaluate('visualViewport.scale') == 1)
+        ctx.close()
+    info(f'captures de la gate : {CAPTURES}')
+
+
+def groupe_gate_sw(nav, base, site):
+    """Service worker et gate : l'accueil enregistré ne doit jamais contourner le mot de passe."""
+    import urllib.request
+    ancien = Path(tempfile.mkdtemp(prefix='nsi-sw-ancien-')) / 'sw-ancien.js'
+    try:
+        ancien.write_text(subprocess.run(['git', 'show', '15f29a5:sw.js'], cwd=RACINE, check=True, capture_output=True, text=True).stdout, encoding='utf-8')
+    except Exception:
+        ancien = None
+        verifier('Gate SW', 'ancien service worker (commit 15f29a5) lisible pour le test de migration', None, 'git ou l\'historique est indisponible')
+    try:
+        srv = ServeurGate(ancien)
+    except RuntimeError as e:
+        verifier('Gate SW', 'serveur de test de la gate', None, str(e))
+        return
+    try:
+        _gate_sw_scenarios(nav, srv, ancien is not None)
+    finally:
+        srv.arreter()
+
+
+def _attendre_cache(page, delai=120000):
+    try:
+        page.wait_for_function("""async () => { const k = await caches.keys(); const a = k.find(n => n.startsWith('nsi-app-'));
+          return !!a && !!(await (await caches.open(a)).match('/')); }""", timeout=delai)
+        return True
+    except PWTimeout:
+        return False
+
+
+def _gate_sw_scenarios(nav, srv, avec_migration):
+    b = srv.base
+    # ---- A. nouveau service worker : l'accueil enregistré n'est montré qu'avec une session valide
+    ctx, page, j = contexte_gate(nav, b, '10.0.3.1', service_workers='allow')
+    page.goto(b + '/', wait_until='load')
+    attendre_gate(page)
+    saisir(page, MDP_TEST)
+    attendre_accueil(page)
+    page.evaluate('navigator.serviceWorker.ready.then(() => true)')
+    pret = _attendre_cache(page)
+    verifier('Gate SW', 'avec une session valide, le service worker installe le précache (accueil compris)', pret)
+    copie = page.evaluate("""async () => { const a = (await caches.keys()).find(n => n.startsWith('nsi-app-')); const r = await (await caches.open(a)).match('/');
+      return r ? await r.text() : ''; }""")
+    verifier('Gate SW', 'la copie enregistrée de « / » est le vrai accueil, jamais la gate', 'hero-title' in copie and 'gate-titre' not in copie)
+    page.reload(wait_until='load')
+    verifier('Gate SW', 'avec session, l\'accueil enregistré s\'affiche', est_accueil(page))
+    # la session disparaît (expiration, cookie supprimé) : la gate doit revenir MÊME avec l'accueil en cache
+    ctx.clear_cookies()
+    page.goto(b + '/', wait_until='load')
+    verifier('Gate SW', 'session disparue : la gate s\'affiche, pas l\'accueil enregistré', est_gate(page), page.title())
+    page.goto(b + '/index.html', wait_until='load')
+    verifier('Gate SW', 'session disparue : /index.html affiche aussi la gate', est_gate(page), page.title())
+    ctx.add_cookies([{'name': 'nsi_session', 'value': jeton_test(int(time.time()) - 60), 'url': b}])
+    page.goto(b + '/', wait_until='load')
+    verifier('Gate SW', 'cookie expiré : la gate s\'affiche', est_gate(page))
+    caches_apres = page.evaluate("""async () => { const a = (await caches.keys()).find(n => n.startsWith('nsi-app-')); const r = await (await caches.open(a)).match('/');
+      return r ? await r.text() : ''; }""")
+    verifier('Gate SW', 'la gate n\'a pas remplacé l\'accueil dans le cache', 'hero-title' in caches_apres and 'gate-titre' not in caches_apres)
+    # nouvelle connexion : on retrouve le site
+    page.fill('#pw', MDP_TEST) if page.locator('#pw').count() else None
+    attendre_gate(page, 15000)
+    saisir(page, MDP_TEST)
+    attendre_accueil(page)
+    verifier('Gate SW', 'après une nouvelle connexion, le site revient', est_accueil(page))
+    # hors ligne : la copie enregistrée sert, comme avant la gate
+    ctx.set_offline(True)
+    page.reload(wait_until='load')
+    verifier('Gate SW', 'hors ligne : le site enregistré s\'affiche', est_accueil(page))
+    ctx.set_offline(False)
+    # un fichier refusé n'entre jamais dans le cache
+    ctx.clear_cookies()
+    # (les fichiers déjà enregistrés viennent du cache, c'est voulu : on teste un fichier protégé qui n'y est pas)
+    resultat = page.evaluate("fetch('/llms-full.txt', {cache: 'no-store'}).then(r => [r.status, r.headers.get('content-type')])")
+    dans_cache = page.evaluate("""async () => { const a = (await caches.keys()).find(n => n.startsWith('nsi-app-')); return !!(await (await caches.open(a)).match('/llms-full.txt')); }""")
+    verifier('Gate SW', 'session disparue : un fichier non enregistré reçoit 401 (pas du HTML) et n\'entre pas dans le cache',
+             resultat[0] == 401 and resultat[1].startswith('text/plain') and not dans_cache, f'{resultat} cache={dans_cache}')
+    ctx.close()
+
+    # ---- B. migration : un visiteur dont l'ancien service worker (d'avant la gate) sert encore l'accueil sans mot de passe
+    if not avec_migration:
+        return
+    ctx, page, j = contexte_gate(nav, b, '10.0.3.2', service_workers='allow')
+    srv.ancien_sw(True)
+    page.goto(b + '/', wait_until='load')
+    attendre_gate(page)
+    saisir(page, MDP_TEST)
+    attendre_accueil(page)
+    page.evaluate('navigator.serviceWorker.ready.then(() => true)')
+    _attendre_cache(page)
+    version_ancienne = page.evaluate("fetch('/sw.js').then(r => r.text()).then(t => t.includes('/gate/session'))")
+    verifier('Gate SW', 'migration : le service worker installé est bien l\'ancien (sans sonde de session)', version_ancienne is False)
+    ctx.clear_cookies()
+    page.goto(b + '/', wait_until='load')
+    contourne = est_accueil(page)
+    info('migration : avec l\'ancien service worker, le site s\'affiche encore sans session (comportement d\'avant la correction)' if contourne
+         else 'migration : l\'ancien service worker ne contourne pas la gate dans ce test')
+    # déploiement de la correction : le serveur sert maintenant le nouveau sw.js, le navigateur le détecte
+    srv.ancien_sw(False)
+    page.evaluate('navigator.serviceWorker.getRegistration().then(r => r.update())')
+    try:
+        page.wait_for_function("navigator.serviceWorker.getRegistration().then(r => !!r.waiting)", timeout=30000)
+        installe = True
+    except PWTimeout:
+        installe = False
+    verifier('Gate SW', 'migration : sans session, le nouveau service worker s\'installe quand même (il peut donc prendre la main)', installe)
+    if installe:
+        page.evaluate("navigator.serviceWorker.getRegistration().then(r => r.waiting.postMessage({type: 'SKIP_WAITING'}))")
+        try:
+            page.wait_for_function("navigator.serviceWorker.getRegistration().then(r => r.active && r.active.scriptURL.endsWith('/sw.js') && !r.waiting)", timeout=20000)
+        except PWTimeout:
+            pass
+        page.wait_for_timeout(800)
+        page.goto(b + '/', wait_until='load')
+        verifier('Gate SW', 'migration : une fois le nouveau service worker actif, la gate s\'affiche à la place de l\'ancien accueil', est_gate(page), page.title())
+        attendre_gate(page, 15000)
+        saisir(page, MDP_TEST)
+        attendre_accueil(page)
+        verifier('Gate SW', 'migration : après connexion, le site s\'affiche', est_accueil(page))
+        pret = _attendre_cache(page, 90000)
+        verifier('Gate SW', 'migration : le précache est complété automatiquement après la connexion', pret)
+        ctx.set_offline(True)
+        page.reload(wait_until='load')
+        verifier('Gate SW', 'migration : le mode hors ligne fonctionne de nouveau', est_accueil(page))
+        ctx.set_offline(False)
+    ctx.close()
+    srv.ancien_sw(False)
+
+
 GROUPES = {'chargement': groupe_chargement, 'console': groupe_console, 'exercices': groupe_exercices,
-           'persistance': groupe_persistance, 'pwa': groupe_pwa, 'acces': groupe_acces, 'sql': groupe_sql}
+           'persistance': groupe_persistance, 'pwa': groupe_pwa, 'acces': groupe_acces, 'sql': groupe_sql,
+           'gate': groupe_gate, 'gate-sw': groupe_gate_sw}
 
 
 def main():

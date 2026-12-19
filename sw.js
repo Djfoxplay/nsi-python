@@ -5,11 +5,14 @@
      ne le retélécharge pas.
    - Mise à jour propre : la nouvelle version s'installe en arrière-plan puis attend que l'élève accepte
      (pwa.js affiche « Mettre à jour » et envoie SKIP_WAITING). Les anciens caches sont supprimés à l'activation.
+   - Mot de passe (gate) : le service worker ne doit jamais contourner la gate. L'accueil enregistré n'est affiché
+     qu'après avoir demandé au serveur si la session est valide (GET /gate/session : 204 oui, 401 non). Hors ligne,
+     ou si le serveur ne répond pas, la copie enregistrée sert comme avant (le contenu est déjà sur l'appareil).
    VERSION, PRECACHE et PYODIDE sont réécrits à chaque déploiement par tools/update-sw.mjs. */
 'use strict';
 
 // @VERSION-START
-const VERSION = '9831fb87ce';
+const VERSION = 'fb8f231f09';
 // @VERSION-END
 
 // @PRECACHE-START
@@ -67,12 +70,51 @@ const PYODIDE_FILES = [
 // @PYODIDE-END
 
 const APP_CACHE = 'nsi-app-' + VERSION;
+const SONDE = '/gate/session'; // répond 204 (session valide) ou 401 (pas de session) : voir middleware.js
+
+// 'ouverte' : le serveur confirme la session. 'verrouillee' : le serveur la refuse (gate à afficher).
+// 'inconnue' : hors ligne, serveur lent ou en panne : on ne peut pas savoir, on garde le comportement hors ligne.
+async function etatSession() {
+  const arret = new AbortController();
+  const minuteur = setTimeout(() => arret.abort(), 2500);
+  try {
+    const reponse = await fetch(SONDE, { cache: 'no-store', credentials: 'same-origin', signal: arret.signal });
+    return reponse.status === 401 ? 'verrouillee' : reponse.status === 204 ? 'ouverte' : 'inconnue';
+  } catch (e) {
+    return 'inconnue';
+  } finally {
+    clearTimeout(minuteur);
+  }
+}
+
+// Télécharge la liste PRECACHE et la range dans le cache. Tout ou rien : une seule réponse refusée annule l'ensemble.
+// On refuse aussi une page HTML là où un script, un style ou une image est attendu (c'est ce que renverrait la gate
+// si la session avait expiré) et la gate elle-même à la place de l'accueil : jamais de mauvais fichier en cache.
+let precacheEnCours = null;
+function precacher(app) {
+  if (!precacheEnCours) {
+    precacheEnCours = Promise.all(PRECACHE.map(async chemin => {
+      // cache: 'reload' : on ignore le cache HTTP pour mettre en cache la vraie dernière version
+      const reponse = await fetch(new Request(chemin, { cache: 'reload' }));
+      const type = reponse.headers.get('content-type') || '';
+      const estUnePage = !/\.[a-z0-9]+$/i.test(chemin); // « / », « /confidentialite » : du HTML est attendu
+      if (!reponse.ok || reponse.headers.has('x-nsi-gate') || (!estUnePage && type.indexOf('text/html') === 0)) {
+        throw new Error('Précache refusé pour ' + chemin + ' : ' + reponse.status + ' ' + type);
+      }
+      await app.put(chemin, reponse);
+    })).finally(() => { precacheEnCours = null; });
+  }
+  return precacheEnCours;
+}
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const app = await caches.open(APP_CACHE);
-    // cache: 'reload' : on ignore le cache HTTP pour mettre en cache la vraie dernière version
-    await app.addAll(PRECACHE.map(url => new Request(url, { cache: 'reload' })));
+    // Sans session valide (visiteur de l'ancienne version, cookie expiré), le serveur refuserait tous les fichiers.
+    // On installe quand même : cette version pourra prendre la main et montrer la gate. Le précache se fera à la
+    // première ouverture avec une session (voir repondre).
+    if ((await etatSession()) === 'verrouillee') return;
+    await precacher(app);
     // Pyodide : téléchargé seulement s'il manque. Si le réseau coupe en route, l'installation continue
     // et le fichier sera mis en cache à sa première utilisation.
     const pyodide = await caches.open(PYODIDE_CACHE);
@@ -102,15 +144,28 @@ self.addEventListener('fetch', event => {
   if (requete.method !== 'GET') return;
   const url = new URL(requete.url);
   if (url.origin !== self.location.origin) return;
-  event.respondWith(repondre(requete, url));
+  // La gate, la vérification de session et l'authentification ne passent jamais par le cache
+  if (url.pathname === '/gate' || url.pathname.indexOf('/gate/') === 0 || url.pathname.indexOf('/api/') === 0) return;
+  event.respondWith(repondre(event, requete, url));
 });
 
-async function repondre(requete, url) {
+async function repondre(event, requete, url) {
   const app = await caches.open(APP_CACHE);
 
   if (requete.mode === 'navigate') {
-    // La page d'accueil vient du cache : elle reste cohérente avec les scripts de la même version
-    if (url.pathname === '/' || url.pathname === '/index.html') return (await app.match('/')) || fetch(requete);
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      // Pas de session valide : jamais la copie enregistrée, c'est le serveur qui répond (il renvoie la gate)
+      const session = await etatSession();
+      if (session === 'verrouillee') {
+        try { return await fetch(requete); } catch (e) { return Response.error(); }
+      }
+      // Session valide ou impossible à vérifier : l'accueil vient du cache, cohérent avec les scripts de la même version
+      const copie = await app.match('/');
+      if (copie) return copie;
+      // Pas de copie (installation faite sans session) : le réseau répond, et on complète le précache en arrière-plan
+      if (session === 'ouverte') event.waitUntil(precacher(app).catch(() => { /* retenté à la prochaine ouverture */ }));
+      return fetch(requete);
+    }
     // Autres adresses : le réseau décide (page 404 comprise). Hors ligne : la page précachée si elle existe
     // (mentions légales, confidentialité), sinon l'accueil.
     try { return await fetch(requete); }
@@ -123,7 +178,10 @@ async function repondre(requete, url) {
 
   try {
     const reponse = await fetch(requete);
-    if (reponse.ok && reponse.type === 'basic') {
+    // On ne garde jamais une page HTML à la place d'un fichier (gate renvoyée par erreur, par exemple)
+    const type = reponse.headers.get('content-type') || '';
+    const htmlInattendu = type.indexOf('text/html') === 0 && requete.destination !== 'document' && requete.destination !== 'iframe';
+    if (reponse.ok && reponse.type === 'basic' && !htmlInattendu) {
       const cache = url.pathname.indexOf('/vendor/pyodide/') === 0 ? pyodide : app;
       cache.put(requete, reponse.clone());
     }

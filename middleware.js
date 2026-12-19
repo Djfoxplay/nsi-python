@@ -1,18 +1,36 @@
-// Routing Middleware Vercel : s'exécute AVANT les fichiers statiques.
-// Sans cookie de session valide, le visiteur reçoit la page gate (même URL) :
-// le contenu du site n'est jamais envoyé au navigateur tant que le mot de passe n'est pas validé.
+// Routing Middleware Vercel : s'exécute AVANT le cache et les fichiers statiques.
+// Sans cookie de session valide, rien du site n'est envoyé : le visiteur reçoit la page gate (même URL)
+// pour une page, et un refus 401 pour un fichier (script, image, police...).
+// Les règles (quoi est public) sont dans lib/access.js ; la signature du cookie dans lib/session.js.
 import { next, rewrite } from '@vercel/functions';
+import { classer } from './lib/access.js';
 import { getCookie, verifyToken } from './lib/session.js';
 
-// Chemins toujours publics (à adapter : mentions légales, confidentialité, accessibilité, etc.)
-// '/gate' (sans slash) est la page gate après réécriture : sans lui, la réécriture bouclerait.
-const PUBLIC = ['/gate', '/api/auth', '/robots.txt', '/sitemap.xml', '/llms.txt',
-  '/manifest.webmanifest', '/favicon.ico', '/mentions-legales', '/confidentialite'];
+// En-têtes des réponses « verrouillé » : jamais mises en cache, jamais indexées.
+// x-nsi-gate permet au service worker de reconnaître la gate sans lire le contenu de la page.
+const VERROUILLE = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' };
 
-export default function middleware(request) {
+export default async function middleware(request) {
   const { pathname } = new URL(request.url);
-  if (PUBLIC.some((p) => pathname.startsWith(p))) return next();
-  if (verifyToken(getCookie(request.headers.get('cookie') || ''))) return next();
-  // Version sans .html : cleanUrls est activé dans vercel.json, la cible .html n'était pas résolue.
-  return rewrite(new URL('/gate', request.url));
+  const classe = classer(pathname);
+  if (classe === 'public') return next();
+
+  const valide = await verifyToken(getCookie(request.headers.get('cookie') || ''));
+
+  // Le service worker demande « ma session est-elle encore valide ? » avant d'afficher l'accueil enregistré
+  if (classe === 'sonde') {
+    if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405, headers: VERROUILLE });
+    return new Response(null, { status: valide ? 204 : 401, headers: VERROUILLE });
+  }
+
+  if (valide) return next();
+
+  if (classe === 'ressource') {
+    return new Response('Accès protégé : ouvre le site pour saisir le mot de passe.', {
+      status: 401,
+      headers: { ...VERROUILLE, 'content-type': 'text/plain; charset=utf-8' },
+    });
+  }
+  // Page : « /gate » sans .html, car cleanUrls est activé dans vercel.json
+  return rewrite(new URL('/gate', request.url), { headers: { ...VERROUILLE, 'x-nsi-gate': '1' } });
 }
