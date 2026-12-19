@@ -1,5 +1,15 @@
 {
+  "name": "nsi-python",
+  "private": true,
   "type": "module",
+  "scripts": {
+    "dev:gate": "node tests/gate-server.mjs --port 3000",
+    "test:gate": "node tools/test-gate.mjs",
+    "test:sql": "node tools/test-sql-lab.mjs",
+    "check": "node tools/check-site.mjs && node tools/test-gate.mjs",
+    "check:legal": "node tools/check-legal.mjs",
+    "check:live": "node tools/check-live.mjs"
+  },
   "dependencies": {
     "@vercel/functions": "^4.0.3"
   }

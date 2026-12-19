@@ -27,7 +27,7 @@ Ce fichier reprend le texte des 22 chapitres du cours affichés sur https://nsi-
 - Chapitre 18 : Tri Fusion (Difficile, 22 min)
 - Chapitre 19 : Graphes (Difficile, 30 min)
 - Chapitre 20 : Programmation Dynamique (Avancé, 25 min)
-- Chapitre 21 : Le SQL (Intermédiaire, 30 min)
+- Chapitre 21 : Le SQL (Intermédiaire, 45 min)
 
 ## Chapitre 0 : Les Bases de Python
 
@@ -2901,9 +2901,9 @@ Les deux ont la même complexité en temps, `O(n)` ici. La mémoïsation ne calc
 
 ## Chapitre 21 : Le SQL
 
-*Chapitre 21 · ~30 min · Bonus*
+*Chapitre 21 · ~45 min · Bonus*
 
-> **Pourquoi :** Les données de presque tous les sites et applications vivent dans une base de données, et on leur parle en **SQL**. Ce chapitre bonus couvre l'essentiel : créer des tables, y insérer des données, les interroger, puis relier les tables entre elles grâce aux clés. Les exercices s'exécutent directement ici, avec SQLite.
+> **Pourquoi :** Les données de presque tous les sites et applications vivent dans une base de données, et on leur parle en **SQL**. Ce chapitre bonus couvre l'essentiel : créer des tables, y insérer des données, les interroger, puis relier les tables entre elles grâce aux clés. Les exercices s'exécutent directement ici, avec SQLite. Un dernier onglet montre comment piloter une base MySQL depuis un programme Python, avec la bibliothèque `mysql.connector`.
 
 ### Niveau Créer une table
 
@@ -3056,3 +3056,292 @@ FROM auteurs
 LEFT JOIN livres ON livres.auteur_id = auteurs.id
 GROUP BY auteurs.id;
 ```
+
+### Niveau Python et MySQL
+
+#### mysql.connector, le lien entre Python et MySQL
+
+Jusqu'ici, tu tapais tes requêtes SQL toi-même. Dans un vrai programme, c'est ton code **Python** qui les envoie et qui récupère les résultats. Il faut pour cela une **bibliothèque**. Pour MySQL, c'est `mysql.connector`, le connecteur officiel : il n'est pas fourni avec Python, on l'installe une fois avec `pip` (le paquet s'appelle `mysql-connector-python`), puis on l'importe avec `import mysql.connector`.
+
+Autre différence avec SQLite : une base MySQL n'est pas un fichier. Elle vit dans un **serveur MySQL** qui doit tourner sur ton ordinateur (MySQL Community Server, ou un pack comme XAMPP). Python s'y connecte avec une adresse (`localhost`), un nom d'utilisateur et un mot de passe.
+
+Ensuite, on suit toujours les mêmes étapes : se **connecter**, créer un **curseur**, **exécuter** des requêtes, puis **valider** les changements (`commit`) et **fermer**. Le curseur est l'objet qui envoie les requêtes et lit les résultats. Pour essayer les exemples, copie-les dans ton éditeur Python (Thonny, IDLE, VS Code...). Les premiers se suivent : chacun reprend la base créée par le précédent.
+
+```python
+pip install mysql-connector-python
+```
+
+```python
+import mysql.connector
+
+# 1. Se connecter au serveur MySQL (remplace le mot de passe par le tien)
+connexion = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="mot_de_passe"
+)
+
+# 2. Le curseur envoie les requêtes SQL et récupère les résultats
+curseur = connexion.cursor()
+
+# 3. Exécuter des requêtes : créer la base, l'utiliser, puis créer la table
+# (IF NOT EXISTS évite une erreur quand on relance le programme)
+curseur.execute("CREATE DATABASE IF NOT EXISTS ecole")
+curseur.execute("USE ecole")
+curseur.execute("""
+    CREATE TABLE IF NOT EXISTS eleves (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        nom VARCHAR(50) NOT NULL,
+        age INT,
+        classe VARCHAR(20),
+        moyenne FLOAT DEFAULT 0
+    )
+""")
+
+# 4. Valider les changements, puis fermer le curseur et la connexion
+connexion.commit()
+curseur.close()
+connexion.close()
+```
+
+> **À savoir :** Le SQL des onglets précédents tournait avec SQLite. Pour MySQL, la numérotation automatique s'écrit `AUTO_INCREMENT` et un texte court se déclare en `VARCHAR(50)`, avec sa longueur maximale.
+
+> **Attention :** Le mot de passe est écrit en clair dans le programme. Pour t'entraîner chez toi, ça va, mais ne publie jamais un fichier qui contient un vrai mot de passe (sur GitHub par exemple).
+
+#### Ajouter, modifier, supprimer depuis Python
+
+Ce sont les mêmes instructions SQL que dans les onglets précédents, écrites dans une chaîne de caractères. Pour mettre une valeur dedans, on écrit `%s` à sa place et on donne les valeurs dans un tuple, dans l'ordre. Pour insérer plusieurs lignes d'un coup, `executemany` prend une liste de tuples. La colonne `id` est en `AUTO_INCREMENT` : inutile de la donner, MySQL choisit le numéro suivant. Après l'exécution, `lastrowid` donne l'id de la dernière ligne insérée, et `rowcount` le nombre de lignes touchées par un `UPDATE` ou un `DELETE`.
+
+```python
+import mysql.connector
+
+connexion = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="mot_de_passe",
+    database="ecole"
+)
+curseur = connexion.cursor()
+
+# Ajouter une ligne : chaque %s est remplacé par une valeur du tuple, dans l'ordre
+curseur.execute(
+    "INSERT INTO eleves (nom, age, classe, moyenne) VALUES (%s, %s, %s, %s)",
+    ("Ada", 17, "Terminale A", 15.5)
+)
+print(curseur.lastrowid)   # Affiche 1 : l'id que MySQL a donné à Ada tout seul
+
+# Ajouter plusieurs lignes : executemany avec une liste de tuples
+nouveaux = [
+    ("Linus", 18, "Terminale A", 12.0),
+    ("Grace", 17, "Terminale B", 17.25),
+    ("Alan", 16, "Seconde C", 9.5),
+]
+curseur.executemany(
+    "INSERT INTO eleves (nom, age, classe, moyenne) VALUES (%s, %s, %s, %s)",
+    nouveaux
+)
+
+# Modifier : rowcount donne le nombre de lignes touchées
+curseur.execute("UPDATE eleves SET moyenne = %s WHERE nom = %s", (13.5, "Linus"))
+print(curseur.rowcount)    # Affiche 1
+
+# Supprimer les élèves dont la moyenne est sous 10
+curseur.execute("DELETE FROM eleves WHERE moyenne < %s", (10,))
+print(curseur.rowcount)    # Affiche 1 (Alan)
+
+connexion.commit()         # Sans cette ligne, rien n'est enregistré dans la base
+curseur.close()
+connexion.close()
+```
+
+> **Attention :** Sans `commit()`, rien n'est enregistré dans la base : mysql.connector ne valide pas tout seul. Le programme semble marcher, et un `SELECT` lancé dans la même connexion voit même les nouvelles lignes, mais tout est annulé à la fermeture. Après un `INSERT`, un `UPDATE` ou un `DELETE`, pense à `connexion.commit()`.
+
+> **Astuce :** Tu relances le programme et les élèves apparaissent en double ? La base garde tout d'une exécution à l'autre. Pour repartir de zéro, exécute `TRUNCATE TABLE eleves` : elle vide la table et remet les `id` à 1.
+
+#### Le %s : ne jamais coller du texte dans une requête
+
+Ne construis jamais une requête en collant du texte (f-string, `+`, `format`, opérateur `%`) : si la valeur vient d'un utilisateur, il peut y glisser du SQL. Cette attaque s'appelle une **injection SQL**. Avec les `%s`, mysql.connector protège la valeur avant de l'envoyer : elle est traitée comme une simple donnée, jamais comme du code.
+
+```python
+import mysql.connector
+
+connexion = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="mot_de_passe",
+    database="ecole"
+)
+curseur = connexion.cursor()
+
+nom = input("Nom de l'élève : ")
+
+# Mauvaise idée : coller le texte tapé dans la requête
+#   curseur.execute(f"SELECT * FROM eleves WHERE nom = '{nom}'")
+# Si on tape  x' OR '1'='1  la condition devient toujours vraie :
+# la requête renvoie tous les élèves. C'est une injection SQL.
+# Même sans mauvaise intention, un nom comme O'Brien casse la requête.
+
+# Bonne méthode : le %s réserve la place, la valeur voyage à part dans un tuple
+curseur.execute("SELECT * FROM eleves WHERE nom = %s", (nom,))
+print(curseur.fetchall())
+
+curseur.close()
+connexion.close()
+```
+
+> **Attention :** Le `%s` s'écrit tel quel, sans guillemets autour, même pour un texte ou une date : `WHERE nom = %s`, pas `WHERE nom = '%s'` (ça provoque une erreur de syntaxe). Et ce n'est pas le formatage de texte de Python : on n'écrit pas `"... %s" % nom`, on passe le tuple en second argument de `execute`.
+
+> **Attention :** Un tuple d'un seul élément s'écrit avec une virgule : `(nom,)`. Sans la virgule, ce sont de simples parenthèses autour d'un texte, et mysql.connector lève une `ProgrammingError` dont le message se termine par « it must be of type list, tuple or dict ».
+
+#### Lire les résultats d'un SELECT
+
+Après un `SELECT`, les lignes attendent dans le curseur. `fetchall()` les renvoie toutes dans une liste de tuples, `fetchone()` renvoie la ligne suivante, ou `None` s'il n'y en a plus, et on peut aussi parcourir le curseur directement avec une boucle `for`.
+
+```python
+import mysql.connector
+
+connexion = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="mot_de_passe",
+    database="ecole"
+)
+curseur = connexion.cursor()
+
+curseur.execute(
+    "SELECT nom, moyenne FROM eleves WHERE moyenne >= %s ORDER BY moyenne DESC",
+    (12,)
+)
+
+# fetchall : toutes les lignes, dans une liste de tuples
+lignes = curseur.fetchall()
+print(lignes)              # Affiche [('Grace', 17.25), ('Ada', 15.5), ('Linus', 13.5)]
+
+# Chaque ligne est un tuple : on le déballe directement dans la boucle
+for nom, moyenne in lignes:
+    print(nom, "a", moyenne)
+
+# fetchone : une seule ligne (ou None s'il n'y a aucun résultat)
+curseur.execute("SELECT COUNT(*) FROM eleves")
+total = curseur.fetchone()[0]
+print(total)               # Affiche 3
+
+# On peut aussi parcourir le curseur directement, ligne après ligne
+curseur.execute("SELECT nom, classe FROM eleves")
+for ligne in curseur:
+    print(ligne)           # Une ligne par tour, par exemple ('Ada', 'Terminale A')
+
+curseur.close()
+connexion.close()
+```
+
+> **Attention :** Lis toutes les lignes d'un `SELECT` avant d'envoyer une autre requête avec le même curseur, sinon mysql.connector lève `InternalError: Unread result found`. Un résultat se lit une seule fois : un second `fetchall()` renvoie une liste vide, donc range-le dans une variable. Autre solution : créer le curseur avec `connexion.cursor(buffered=True)`.
+
+> **Astuce :** Pour lire une colonne par son nom au lieu de sa position, crée le curseur avec `connexion.cursor(dictionary=True)` : chaque ligne devient un dictionnaire, et tu peux écrire `ligne["moyenne"]`.
+
+#### Attraper les erreurs et protéger les écritures
+
+Une requête peut échouer : table inexistante, contrainte violée, faute de frappe, serveur éteint. mysql.connector lève alors une exception, qu'on attrape avec `try` et `except`. Elles héritent toutes de `mysql.connector.Error`, et les deux à connaître sont :  
+`mysql.connector.ProgrammingError` : problème avec la requête (faute de syntaxe, table inexistante) ou mot de passe refusé.  
+`mysql.connector.IntegrityError` : une contrainte n'est pas respectée (`NOT NULL`, doublon de clé primaire, clé étrangère...).
+
+L'erreur donne le code de MySQL (`erreur.errno`) et son message (`erreur.msg`). Contrairement à SQLite, MySQL vérifie les clés étrangères sans rien activer. Si une erreur survient au milieu de plusieurs écritures, `rollback()` annule tout ce qui n'a pas encore été validé, et le bloc `finally` ferme la connexion dans tous les cas.
+
+```python
+import mysql.connector
+
+connexion = None
+try:
+    connexion = mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password="mot_de_passe",
+        database="ecole"
+    )
+    curseur = connexion.cursor()
+
+    curseur.execute("""
+        CREATE TABLE IF NOT EXISTS auteurs (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            nom VARCHAR(50) NOT NULL
+        )
+    """)
+    curseur.execute("""
+        CREATE TABLE IF NOT EXISTS livres (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            titre VARCHAR(100) NOT NULL,
+            annee INT,
+            auteur_id INT,
+            FOREIGN KEY (auteur_id) REFERENCES auteurs(id)
+        )
+    """)
+
+    # L'auteur 99 n'existe pas : MySQL refuse cette ligne
+    curseur.execute(
+        "INSERT INTO livres (titre, annee, auteur_id) VALUES (%s, %s, %s)",
+        ("Livre fantome", 2000, 99)
+    )
+    connexion.commit()
+
+except mysql.connector.Error as erreur:
+    print("Erreur", erreur.errno)    # Affiche Erreur 1452
+    print(erreur.msg)                # Le message envoyé par MySQL
+    if connexion is not None:
+        connexion.rollback()         # Annule ce qui était en cours
+
+finally:
+    if connexion is not None:
+        connexion.close()            # Exécuté dans tous les cas
+```
+
+> **À savoir :** Deux erreurs fréquentes à la connexion : le code `2003` (« Can't connect to MySQL server ») veut dire que le serveur n'est pas démarré, et le code `1045` (« Access denied for user ») que le nom d'utilisateur ou le mot de passe est faux.
+
+#### Ranger les requêtes dans des fonctions
+
+Dans un vrai programme, les requêtes sont rangées dans des fonctions : chacune reçoit la connexion et ses paramètres, crée un curseur, envoie la requête avec des `%s` et renvoie le résultat. Cet exemple reprend la table remplie par `ecrire.py`.
+
+```python
+import mysql.connector
+
+def se_connecter():
+    return mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password="mot_de_passe",
+        database="ecole"
+    )
+
+def ajouter_eleve(connexion, nom, classe, moyenne):
+    curseur = connexion.cursor()
+    curseur.execute(
+        "INSERT INTO eleves (nom, classe, moyenne) VALUES (%s, %s, %s)",
+        (nom, classe, moyenne)
+    )
+    connexion.commit()
+    curseur.close()
+
+def moyenne_de_la_classe(connexion, classe):
+    curseur = connexion.cursor()
+    curseur.execute("SELECT AVG(moyenne) FROM eleves WHERE classe = %s", (classe,))
+    resultat = curseur.fetchone()[0]
+    curseur.close()
+    return resultat
+
+def meilleurs(connexion, n):
+    curseur = connexion.cursor()
+    curseur.execute(
+        "SELECT nom, moyenne FROM eleves ORDER BY moyenne DESC LIMIT %s", (n,)
+    )
+    lignes = curseur.fetchall()
+    curseur.close()
+    return lignes
+
+# Programme principal
+base = se_connecter()
+ajouter_eleve(base, "Margaret", "Seconde C", 11.0)
+print(moyenne_de_la_classe(base, "Terminale A"))   # Affiche 14.5
+print(meilleurs(base, 2))                          # Affiche [('Grace', 17.25), ('Ada', 15.5)]
+base.close()
+```
+
+> **Pourquoi :** Ce schéma revient dans tous les programmes qui utilisent mysql.connector : `connect`, `cursor`, `execute` avec des `%s`, `commit` si on a écrit quelque chose, puis `close`.

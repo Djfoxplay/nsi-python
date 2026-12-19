@@ -162,7 +162,7 @@ const court = [
   '',
   '> ' + DESCRIPTION,
   '',
-  'Le site est une application d\'une seule page : ses sections s\'ouvrent par des ancres (#cours, #exercices…). Les cours sont affichés par JavaScript ; leur texte complet est disponible sans JavaScript dans llms-full.txt. Le contenu est en français. Les courtes citations avec le nom du site et un lien sont les bienvenues.',
+  'Le site est une application d\'une seule page : ses sections s\'ouvrent par des ancres (#cours, #exercices…). Les cours sont affichés par JavaScript ; leur texte complet est disponible sans JavaScript dans llms-full.txt. Le contenu est en français. Les courtes citations avec le nom du site et un lien sont les bienvenues. L\'accès aux cours et aux exercices est protégé par un mot de passe : sans lui, seuls ce fichier, les mentions légales, la politique de confidentialité et les licences sont lisibles.',
   '',
   '## Sections du site',
   '',
@@ -185,7 +185,7 @@ const court = [
   '## Informations',
   '',
   '- [Mentions légales](' + SITE + '/mentions-legales) : éditeur, hébergeur, propriété intellectuelle',
-  '- [Politique de confidentialité](' + SITE + '/confidentialite) : aucun cookie, aucune donnée collectée',
+  '- [Politique de confidentialité](' + SITE + '/confidentialite) : un seul cookie technique (accès par mot de passe), aucune donnée collectée à des fins de suivi',
   '- [Licences des composants tiers](' + SITE + '/THIRD_PARTY_NOTICES.txt)',
   '',
 ].join('\n');

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Politique de confidentialité : NSI Python</title>
-<meta name="description" content="Politique de confidentialité de NSI Python : aucun cookie, aucun traceur, aucun compte. Ta progression reste dans ton navigateur.">
+<meta name="description" content="Politique de confidentialité de NSI Python : un seul cookie technique pour l'accès par mot de passe, aucun traceur, aucun compte. Ta progression reste dans ton navigateur.">
 <link rel="canonical" href="https://nsi-python.vercel.app/confidentialite">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0d0d0f">
@@ -23,15 +23,16 @@
 
 <main id="contenu" class="lg">
   <h1>Politique de confidentialité</h1>
-  <p class="lg-meta">Dernière mise à jour : 14 décembre 2026</p>
+  <p class="lg-meta">Dernière mise à jour : 19 décembre 2026</p>
 
   <section class="lg-box" aria-labelledby="t-bref">
     <h2 id="t-bref">En bref</h2>
     <ul>
-      <li>Pas de compte, de formulaire, de cookie, de statistiques de visite ni de publicité.</li>
+      <li>Pas de compte, de statistiques de visite ni de publicité. Un seul cookie, strictement technique, garde ta session ouverte une fois le mot de passe du site saisi.</li>
       <li>Aucun script, aucune police et aucune image ne sont chargés depuis un autre site.</li>
       <li>Ta progression, le code que tu écris et les bases de données que tu crées dans le bac à sable SQL restent dans ton navigateur. Ils ne sont jamais envoyés à l'éditeur.</li>
       <li>Comme pour tout site web, l'hébergeur (Vercel) voit ton adresse IP et quelques données techniques quand ton navigateur demande une page.</li>
+      <li>Le mot de passe que tu saisis est seulement comparé à celui du site : il n'est pas enregistré. Pour ralentir les essais en série, le serveur compte les essais ratés par adresse IP, en mémoire et pour quelques minutes seulement.</li>
     </ul>
   </section>
 
@@ -41,7 +42,7 @@
       <li><a href="#navigateur">Ce qui est enregistré dans ton navigateur</a></li>
       <li><a href="#python">Le code Python que tu écris</a></li>
       <li><a href="#hebergeur">Données traitées par l'hébergeur</a></li>
-      <li><a href="#tiers">Pas de cookies, pas de tiers</a></li>
+      <li><a href="#tiers">Un seul cookie, pas de tiers</a></li>
       <li><a href="#mineurs">Mineurs</a></li>
       <li><a href="#droits">Tes droits</a></li>
       <li><a href="#cnil">Réclamation auprès de la CNIL</a></li>
@@ -56,14 +57,16 @@
 
   <section id="navigateur" aria-labelledby="t-navigateur">
     <h2 id="t-navigateur">Ce qui est enregistré dans ton navigateur</h2>
-    <p>Le site enregistre quelques informations sur ton appareil pour que les fonctions que tu utilises marchent : retrouver ta progression et ton code, et fonctionner hors ligne. Ces informations restent sur ton appareil. Le site ne les envoie à personne, pas même à son éditeur, qui n'y a pas accès.</p>
+    <p>Le site enregistre quelques informations sur ton appareil pour que les fonctions que tu utilises marchent : garder ta session ouverte, retrouver ta progression et ton code, et fonctionner hors ligne. Ces informations restent sur ton appareil. Seul le cookie de session voyage : ton navigateur le renvoie au site à chaque page pour prouver que tu as saisi le mot de passe, et il ne contient aucune donnée personnelle. Le reste n'est envoyé à personne, pas même à l'éditeur, qui n'y a pas accès.</p>
     <div class="lg-table" role="region" aria-label="Informations enregistrées dans ton navigateur, tableau défilable" tabindex="0">
       <table>
-        <caption>Informations enregistrées dans ton navigateur (stockage local, base de données du navigateur et cache hors ligne)</caption>
+        <caption>Informations enregistrées dans ton navigateur (cookie, stockage local, base de données du navigateur et cache hors ligne)</caption>
         <thead>
           <tr><th scope="col">Nom</th><th scope="col">Contenu</th><th scope="col">À quoi ça sert</th><th scope="col">Durée</th></tr>
         </thead>
         <tbody>
+          <tr><th scope="row"><code>nsi_session</code> (cookie)</th><td>Une date d'expiration et une signature qui prouve que le mot de passe a été saisi. Aucun nom, aucun identifiant, aucune donnée personnelle.</td><td>Garder ta session ouverte, pour ne pas redemander le mot de passe à chaque page</td><td>7 jours au plus, ou jusqu'à ce que tu supprimes les cookies du site</td></tr>
+          <tr><th scope="row"><code>nsi_intro</code> (stockage de session)</th><td>Un indicateur « intro déjà vue »</td><td>Ne pas rejouer l'animation de la page de connexion pendant ta visite</td><td>Jusqu'à la fermeture de l'onglet</td></tr>
           <tr><th scope="row"><code>nsi-revision:chapters-done</code></th><td>Chapitres que tu as marqués comme terminés</td><td>Afficher ta progression</td><td>Jusqu'à la réinitialisation</td></tr>
           <tr><th scope="row"><code>nsi-revision:last-chapter</code></th><td>Dernier chapitre ouvert</td><td>Reprendre là où tu t'étais arrêté</td><td>Jusqu'à la réinitialisation</td></tr>
           <tr><th scope="row"><code>nsi-revision:done-…</code></th><td>Exercices que tu as validés</td><td>Cocher les exercices réussis</td><td>Jusqu'à la réinitialisation</td></tr>
@@ -76,9 +79,10 @@
       </table>
     </div>
     <h3>Pas de bandeau cookies</h3>
-    <p>Ces informations servent uniquement à faire fonctionner des fonctions que tu utilises. Elles ne servent ni au suivi, ni à la publicité, ni aux statistiques. Elles ne nécessitent donc pas ton consentement, et c'est pourquoi le site n'affiche pas de bandeau.</p>
+    <p>Le cookie de session sert uniquement à vérifier que tu as saisi le mot de passe : la CNIL range ce type de traceur parmi ceux qui n'ont pas besoin de ton consentement (<a href="https://www.cnil.fr/fr/cookies-traceurs-que-dit-la-loi">cnil.fr, cookies et traceurs : que dit la loi ?</a>). Les autres informations servent uniquement à faire fonctionner des fonctions que tu utilises. Rien de tout cela ne sert au suivi, à la publicité ou aux statistiques, et c'est pourquoi le site n'affiche pas de bandeau.</p>
     <h3>Les effacer</h3>
     <p>Sur la page d'accueil, clique sur « Réinitialiser ma progression » en bas de page : cela efface tout ce qui commence par <code>nsi-revision:</code>. Pour supprimer aussi le cache hors ligne, vide les données du site dans les réglages de ton navigateur.</p>
+    <p>Pour fermer ta session, supprime les cookies du site dans les réglages de ton navigateur : le site te redemandera le mot de passe.</p>
     <p>Ce bouton n'efface pas tes bases du bac à sable SQL, pour que tu ne les perdes pas par erreur. Supprime-les une par une avec le bouton « Supprimer » de la page « Bac SQL », ou vide les données du site dans les réglages de ton navigateur. Dans ce cas elles disparaissent définitivement : l'éditeur n'en a aucune copie, d'où le bouton « Exporter » pour garder un fichier sur ton appareil.</p>
   </section>
 
@@ -103,11 +107,13 @@
       <dt>Hors Union européenne</dt>
       <dd>Vercel est une société américaine et peut traiter ces données hors de l'Union européenne. Ce transfert s'appuie sur le cadre de protection des données entre l'UE et les États-Unis (Data Privacy Framework), auquel Vercel est certifié.</dd>
     </dl>
+    <h3>Saisie du mot de passe</h3>
+    <p>Le mot de passe que tu tapes est envoyé en HTTPS à une fonction du site, qui le compare à celui de l'éditeur. Il n'est pas enregistré. Pour ralentir les essais en série, cette fonction compte les essais ratés par adresse IP : ce compteur reste dans la mémoire du serveur, jamais sur un disque, et il est considéré comme périmé au bout de 10 minutes. La base légale est la même que ci-dessus : l'intérêt légitime à protéger l'accès au site.</p>
   </section>
 
   <section id="tiers" aria-labelledby="t-tiers">
-    <h2 id="t-tiers">Pas de cookies, pas de tiers</h2>
-    <p>Le site ne dépose aucun cookie. Aucun script, aucune police, aucune image et aucun outil ne sont chargés depuis un autre domaine : une politique de sécurité (CSP) configurée sur le site l'interdit. Il n'y a ni publicité, ni outil de mesure d'audience, ni bouton de réseau social, ni vidéo intégrée.</p>
+    <h2 id="t-tiers">Un seul cookie, pas de tiers</h2>
+    <p>Le site ne dépose qu'un seul cookie, <code>nsi_session</code>, et seulement après la saisie du bon mot de passe. Il n'y a aucun cookie de suivi, de publicité ou de mesure d'audience. Aucun script, aucune police, aucune image et aucun outil ne sont chargés depuis un autre domaine : une politique de sécurité (CSP) configurée sur le site l'interdit. Il n'y a ni publicité, ni outil de mesure d'audience, ni bouton de réseau social, ni vidéo intégrée.</p>
   </section>
 
   <section id="mineurs" aria-labelledby="t-mineurs">
@@ -118,7 +124,7 @@
   <section id="droits" aria-labelledby="t-droits">
     <h2 id="t-droits">Tes droits</h2>
     <p>Tu peux demander l'accès à tes données, leur rectification, leur effacement ou leur limitation, t'opposer à leur traitement et demander leur portabilité (articles 15 à 21 du RGPD).</p>
-    <p>L'éditeur ne conserve aucune donnée te concernant. Les seules données qui existent sont les journaux techniques de l'hébergeur : pour celles-ci, écris directement à Vercel (privacy@vercel.com). Les données enregistrées dans ton navigateur sont sous ton contrôle : tu peux les effacer à tout moment, comme expliqué plus haut.</p>
+    <p>L'éditeur ne conserve aucune donnée te concernant. Les seules données qui existent côté serveur sont les journaux techniques de l'hébergeur et le compteur d'essais décrit plus haut, qui s'efface tout seul. Pour les journaux, écris directement à Vercel (privacy@vercel.com). Les données enregistrées dans ton navigateur sont sous ton contrôle : tu peux les effacer à tout moment, comme expliqué plus haut.</p>
   </section>
 
   <section id="cnil" aria-labelledby="t-cnil">
