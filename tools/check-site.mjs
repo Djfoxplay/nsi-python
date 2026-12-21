@@ -169,7 +169,7 @@ titre('8. Exercices');
 const ctx = { }; ctx.window = ctx; vm.createContext(ctx);
 vm.runInContext(lire('exercises.js'), ctx);
 const banque = ctx.EXERCISE_BANK || [], gen = ctx.GEN_TESTS || {};
-const NIVEAUX = new Set(['debutant', 'intermediaire', 'difficile']);
+const NIVEAUX = new Set(['debutant', 'facile', 'intermediaire', 'difficile']);
 const idsEx = banque.map(e => e[0]);
 new Set(idsEx).size === idsEx.length ? ok(`${idsEx.length} exercices, ids uniques`) : ko('ids d\'exercices dupliqués');
 const mal = banque.filter(([id, th, niv, titreEx, enonce, , solution]) =>
