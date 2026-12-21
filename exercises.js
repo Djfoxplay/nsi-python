@@ -57,3 +57,151 @@ Object.assign(window.GEN_TESTS, {"e1": {"type": "script", "names": [], "cases": 
 /* Épreuve 3 : SQL (les tests sont lus par le moteur SQL de app.js) */
 window.EPR_SQL = {"e7": {"setup": "CREATE TABLE clubs (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, ville TEXT);\nCREATE TABLE joueurs (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, age INTEGER, club_id INTEGER, buts INTEGER DEFAULT 0, FOREIGN KEY (club_id) REFERENCES clubs(id));\nINSERT INTO clubs VALUES (1,'Lions','Paris'),(2,'Aigles','Lyon'),(3,'Requins','Nice');\nINSERT INTO joueurs VALUES (1,'Lea',17,1,12),(2,'Tom',18,1,7),(3,'Ines',16,2,15),(4,'Hugo',19,2,3),(5,'Yanis',17,3,9),(6,'Mila',18,3,12);", "after": "", "check": "", "expected": [["Lea", 12], ["Mila", 12], ["Yanis", 9]], "ordered": true, "must": [["ORDER\\s+BY", "ORDER BY"]]}, "e8": {"setup": "CREATE TABLE clubs (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, ville TEXT);\nCREATE TABLE joueurs (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, age INTEGER, club_id INTEGER, buts INTEGER DEFAULT 0, FOREIGN KEY (club_id) REFERENCES clubs(id));\nINSERT INTO clubs VALUES (1,'Lions','Paris'),(2,'Aigles','Lyon'),(3,'Requins','Nice');\nINSERT INTO joueurs VALUES (1,'Lea',17,1,12),(2,'Tom',18,1,7),(3,'Ines',16,2,15),(4,'Hugo',19,2,3),(5,'Yanis',17,3,9),(6,'Mila',18,3,12);", "after": "", "check": "", "expected": [["Hugo", "Lyon"], ["Ines", "Lyon"], ["Lea", "Paris"], ["Tom", "Paris"]], "ordered": true, "must": [["JOIN", "JOIN"]]}, "e9": {"setup": "CREATE TABLE clubs (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, ville TEXT);\nCREATE TABLE joueurs (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, age INTEGER, club_id INTEGER, buts INTEGER DEFAULT 0, FOREIGN KEY (club_id) REFERENCES clubs(id));\nINSERT INTO clubs VALUES (1,'Lions','Paris'),(2,'Aigles','Lyon'),(3,'Requins','Nice');\nINSERT INTO joueurs VALUES (1,'Lea',17,1,12),(2,'Tom',18,1,7),(3,'Ines',16,2,15),(4,'Hugo',19,2,3),(5,'Yanis',17,3,9),(6,'Mila',18,3,12);", "after": "", "check": "", "expected": [["Requins", 21], ["Lions", 19], ["Aigles", 18]], "ordered": true, "must": [["GROUP\\s+BY", "GROUP BY"]]}};
 window.EXERCISE_BANK.push(...[["e7", "epreuves", "intermediaire", "SQL : filtrer et trier", "Tables `clubs(id, nom, ville)` et `joueurs(id, nom, age, club_id, buts)`. Affiche le nom et le nombre de buts des joueurs de plus de 16 ans qui ont marqué au moins 9 buts, du meilleur buteur au moins bon, puis par nom en cas d'égalité.", "-- Joueurs de plus de 16 ans avec au moins 9 buts\n", "SELECT nom, buts FROM joueurs WHERE age > 16 AND buts >= 9 ORDER BY buts DESC, nom;", "Combine les deux conditions avec `AND`, puis trie avec `ORDER BY buts DESC, nom`."], ["e8", "epreuves", "difficile", "SQL : jointure", "Tables `clubs(id, nom, ville)` et `joueurs(id, nom, age, club_id, buts)`. Affiche le nom de chaque joueur avec la ville de son club, uniquement pour les clubs de `Paris` ou de `Lyon`, triés par nom de joueur.", "-- Joueurs et ville de leur club\n", "SELECT joueurs.nom, clubs.ville\nFROM joueurs\nJOIN clubs ON joueurs.club_id = clubs.id\nWHERE clubs.ville IN ('Paris', 'Lyon')\nORDER BY joueurs.nom;", "`JOIN clubs ON joueurs.club_id = clubs.id` relie la clé étrangère à la clé primaire, puis filtre avec `WHERE clubs.ville IN (...)`."], ["e9", "epreuves", "difficile", "SQL : total par club", "Tables `clubs(id, nom, ville)` et `joueurs(id, nom, age, club_id, buts)`. Affiche chaque club avec le total de buts de ses joueurs (colonne `total`), du plus grand total au plus petit.", "-- Total de buts par club\n", "SELECT clubs.nom, SUM(joueurs.buts) AS total\nFROM clubs\nJOIN joueurs ON joueurs.club_id = clubs.id\nGROUP BY clubs.id\nORDER BY total DESC;", "`GROUP BY clubs.id` fait un groupe par club, `SUM(joueurs.buts)` additionne les buts de chaque groupe."]]);
+
+/* Exercices guidés et consignes simplifiées */
+(function () {
+  const B = window.EXERCISE_BANK, G = window.GEN_TESTS;
+  const add = (id, th, lv, titre, consigne, depart, sol, indice, fn, cas) => {
+    B.push([id, th, lv, titre, consigne, depart, sol, indice]);
+    G[id] = { type: 'call', fn, cases: cas.map(([args, expected]) => ({ args, expected })) };
+  };
+  const D = 'debutant', I = 'intermediaire';
+  add('n1','listes',D,'Lire : indices','Lis le code sans l\'exécuter.\n`l = [10, 20, 30]` puis `x = l[0] + l[-1]`\nDans la fonction, retourne la valeur de `x`.','def reponse_indices():\n    return 0\n','def reponse_indices():\n    return 40\n','`l[0]` est le premier élément, `l[-1]` le dernier.','reponse_indices',[[[],40]]);
+  add('n2','listes',D,'Lire : une boucle','Lis le code sans l\'exécuter.\n`t = 0`\n`for i in range(1, 4):`\n`    t = t + i`\nRetourne la valeur finale de `t`.','def reponse_boucle():\n    return 0\n','def reponse_boucle():\n    return 6\n','`range(1, 4)` donne 1, 2 et 3.','reponse_boucle',[[[],6]]);
+  add('n3','listes',D,'Compléter : le maximum','Complète les deux `...` pour retourner le plus grand nombre d\'une liste non vide.\nExemple : `maximum([3, 8, 2])` retourne `8`.','def maximum(l):\n    m = l[0]\n    for x in l:\n        if ...:\n            m = ...\n    return m\n','def maximum(l):\n    m = l[0]\n    for x in l:\n        if x > m:\n            m = x\n    return m\n','Compare `x` au plus grand déjà trouvé.','maximum',[[[[3,8,2]],8],[[[-5,-2]],-2]]);
+  add('n4','texte',D,'Compléter : à l\'envers','Complète le `...` pour retourner le texte à l\'envers.\nExemple : `envers("abc")` retourne `"cba"`.','def envers(s):\n    r = ""\n    for c in s:\n        r = ...\n    return r\n','def envers(s):\n    r = ""\n    for c in s:\n        r = c + r\n    return r\n','Place la nouvelle lettre devant.','envers',[[["abc"],"cba"],[[""],""]]);
+  add('n5','dico',D,'Compléter : lire un dictionnaire','`notes` associe un prénom à une note.\nRetourne la note du prénom demandé. S\'il est absent, retourne `-1`.\nExemple : `note({"Lina": 15}, "Tom")` retourne `-1`.','def note(notes, prenom):\n    if ...:\n        return ...\n    return -1\n','def note(notes, prenom):\n    if prenom in notes:\n        return notes[prenom]\n    return -1\n','`in` teste si une clé existe.','note',[[[{"Lina":15},"Lina"],15],[[{"Lina":15},"Tom"],-1]]);
+  add('n6','erreur',D,'Corriger : la somme','Cette fonction doit additionner tous les nombres d\'une liste, mais elle contient une erreur. Corrige-la.\nExemple : `total([1, 2, 3])` retourne `6`.','def total(l):\n    s = 0\n    for x in l:\n        s = x\n    return s\n','def total(l):\n    s = 0\n    for x in l:\n        s = s + x\n    return s\n','Que devient l\'ancienne valeur de `s` ?','total',[[[[1,2,3]],6],[[[]],0]]);
+  add('n7','erreur',D,'Corriger : le return trop tôt','Cette fonction doit dire si `v` est dans la liste. Elle répond parfois `False` à tort. Corrige-la.\nExemple : `present([4, 7], 7)` retourne `True`.','def present(l, v):\n    for x in l:\n        if x == v:\n            return True\n        return False\n','def present(l, v):\n    for x in l:\n        if x == v:\n            return True\n    return False\n','Regarde l\'indentation du dernier `return`.','present',[[[[4,7],7],true],[[[4],9],false],[[[],1],false]]);
+  add('n8','recursivite',D,'Compléter : compte à rebours','Complète la fonction récursive (elle s\'appelle elle-même).\nElle retourne la liste de `n` jusqu\'à 0.\nExemple : `rebours(3)` retourne `[3, 2, 1, 0]`.','def rebours(n):\n    if n == 0:\n        return ...\n    return [n] + ...\n','def rebours(n):\n    if n == 0:\n        return [0]\n    return [n] + rebours(n - 1)\n','Commence par le cas le plus simple : `n` vaut 0.','rebours',[[[3],[3,2,1,0]],[[0],[0]]]);
+  add('n9','recherche',D,'Position d\'une valeur','Retourne l\'indice (la position, à partir de 0) de la première case qui contient `v`. Si `v` est absent, retourne `-1`.\nExemple : `indice([5, 9, 9], 9)` retourne `1`.','def indice(l, v):\n    pass\n','def indice(l, v):\n    for i in range(len(l)):\n        if l[i] == v:\n            return i\n    return -1\n','Parcours les indices avec `range(len(l))`.','indice',[[[[5,9,9],9],1],[[[5],2],-1]]);
+  add('n10','pilesfiles',D,'Le sommet de la pile','Une pile est ici une liste : le sommet est le dernier élément.\nRetourne le sommet sans le retirer. Si la pile est vide, retourne `-1`.\nExemple : `sommet([1, 2, 3])` retourne `3`.','def sommet(pile):\n    pass\n','def sommet(pile):\n    if len(pile) == 0:\n        return -1\n    return pile[-1]\n','Teste d\'abord si la pile est vide.','sommet',[[[[1,2,3]],3],[[[]],-1]]);
+  add('n11','tri',I,'Position du minimum','Première étape du tri par sélection.\nRetourne l\'indice du plus petit élément d\'une liste non vide.\nExemple : `indice_min([7, 2, 5])` retourne `1`.','def indice_min(l):\n    pass\n','def indice_min(l):\n    m = 0\n    for i in range(len(l)):\n        if l[i] < l[m]:\n            m = i\n    return m\n','Garde en mémoire une position, pas une valeur.','indice_min',[[[[7,2,5]],1],[[[1]],0]]);
+  add('n12','problemes',I,'Les admis','`eleves` est une liste de couples `(prénom, note)`.\nRetourne la liste des prénoms dont la note est au moins 10.\nExemple : `admis([("Ana", 12), ("Bo", 8)])` retourne `["Ana"]`.','def admis(eleves):\n    pass\n','def admis(eleves):\n    return [p for p, n in eleves if n >= 10]\n','Parcours avec `for prenom, note in eleves`.','admis',[[[[["Ana",12],["Bo",8]]],["Ana"]],[[[["C",10]]],["C"]]]);
+})();
+
+(function () {
+  const B = window.EXERCISE_BANK, G = window.GEN_TESTS;
+  const add = (id, th, lv, titre, consigne, depart, sol, indice, fn, cas) => {
+    B.push([id, th, lv, titre, consigne, depart, sol, indice]);
+    G[id] = { type: 'call', fn, cases: cas.map(([args, expected]) => ({ args, expected })) };
+  };
+  /* doublons retirés */
+  ['g17', 'g22', 'g39', 'g44'].forEach(id => { B.splice(B.findIndex(e => e[0] === id), 1); delete G[id]; });
+
+  const lire = (id, th, titre, code, val) => add(id, th, 'debutant', 'Lire : ' + titre, 'Lis ce code sans l\'exécuter :\n`' + code.replace(/\n/g, '`\n`') + '`\nQuelle est la valeur de `x` ? Écris-la après `return`.', 'def reponse_' + id + '():\n    return None\n', 'def reponse_' + id + '():\n    return ' + JSON.stringify(val) + '\n', 'Suis le code ligne par ligne.', 'reponse_' + id, [[[], val]]);
+  lire('n13', 'arbres', 'un arbre', 'a = [5, [3, [], []], [8, [], []]]\nx = a[1][0]', 3);
+  lire('n15', 'graphes', 'un graphe', 'g = {"A": ["B", "C"], "B": ["A"], "C": ["A"]}\nx = len(g["A"])', 2);
+  lire('n20', 'bases', 'une boucle while', 'x = 1\nwhile x < 10:\n    x = x * 3', 27);
+  lire('n21', 'tableaux', 'un tableau 2D', 'm = [[1, 2], [3, 4]]\nx = m[1][0]', 3);
+  lire('n23', 'comprehension', 'une compréhension', 'x = [n * 2 for n in range(3)]', [0, 2, 4]);
+  add('n14', 'arbres', 'facile', 'Compléter : la racine', 'Un arbre vide s\'écrit `[]`, un nœud `[valeur, gauche, droite]`.\nRetourne la valeur de la racine (le nœud tout en haut), ou `-1` si l\'arbre est vide.', 'def racine(a):\n    if a == []:\n        return ...\n    return ...\n', 'def racine(a):\n    if a == []:\n        return -1\n    return a[0]\n', 'La valeur est la première case.', 'racine', [[[[7, [], []]], 7], [[[]], -1]]);
+  add('n16', 'graphes', 'facile', 'Compléter : sont-ils voisins ?', 'Le graphe `g` associe à chaque point la liste de ses voisins.\nRetourne `True` si `b` est un voisin de `a`.', 'def sont_voisins(g, a, b):\n    return ...\n', 'def sont_voisins(g, a, b):\n    return b in g[a]\n', 'Utilise `in` sur la liste `g[a]`.', 'sont_voisins', [[[{ A: ['B'], B: ['A'], C: [] }, 'A', 'B'], true], [[{ A: ['B'], B: ['A'], C: [] }, 'A', 'C'], false]]);
+  add('n17', 'poo', 'debutant', 'Corriger : il manque self', 'La méthode `aboyer` doit retourner `"Wouf"`, mais le code plante. Corrige la classe.', 'class Chien:\n    def aboyer():\n        return "Wouf"\n\ndef essai():\n    return Chien().aboyer()\n', 'class Chien:\n    def aboyer(self):\n        return "Wouf"\n\ndef essai():\n    return Chien().aboyer()\n', 'Une méthode reçoit toujours l\'objet en premier paramètre.', 'essai', [[[], 'Wouf']]);
+  add('n18', 'poo', 'facile', 'Compléter : le constructeur', 'Complète `__init__` (la méthode qui prépare un nouvel objet) pour garder le nom de l\'élève.', 'class Eleve:\n    def __init__(self, nom):\n        ...\n\ndef essai(nom):\n    return Eleve(nom).nom\n', 'class Eleve:\n    def __init__(self, nom):\n        self.nom = nom\n\ndef essai(nom):\n    return Eleve(nom).nom\n', 'Un attribut s\'écrit `self.nom`.', 'essai', [[['Ada'], 'Ada'], [['Bo'], 'Bo']]);
+  add('n19', 'bases', 'debutant', 'Corriger : = ou == ?', 'Cette fonction doit dire si `n` vaut zéro, mais elle contient une erreur. Corrige-la.', 'def est_nul(n):\n    if n = 0:\n        return True\n    return False\n', 'def est_nul(n):\n    if n == 0:\n        return True\n    return False\n', '`=` range une valeur, `==` compare.', 'est_nul', [[[0], true], [[4], false]]);
+  add('n22', 'progdyn', 'facile', 'Compléter : le carnet de résultats', 'Un « mémo » est un dictionnaire qui garde les résultats déjà calculés.\nSi `n` est dans `memo`, retourne sa valeur. Sinon, calcule `n * n`, range-le, puis retourne-le.', 'def carre(n, memo):\n    if ...:\n        return memo[n]\n    memo[n] = ...\n    return memo[n]\n', 'def carre(n, memo):\n    if n in memo:\n        return memo[n]\n    memo[n] = n * n\n    return memo[n]\n', 'Teste avec `n in memo`.', 'carre', [[[4, {}], 16], [[5, {}], 25]]);
+
+  /* consignes réécrites : la signature est ajoutée automatiquement */
+  const C = {
+    g2: 'Retourne `True` si `age` vaut 18 ou plus, sinon `False`.',
+    g3: 'Retourne le texte `"positif"`, `"négatif"` ou `"nul"` selon le nombre.',
+    g5: 'Convertis des degrés Celsius en Fahrenheit : multiplie par 9, divise par 5 avec `//`, puis ajoute 32.',
+    g7: 'Retourne `"Fizz"` si `n` se divise par 3, `"Buzz"` s\'il se divise par 5, `"FizzBuzz"` pour les deux. Sinon, retourne `n` sous forme de texte.',
+    g8: 'Retourne `True` si l\'année est bissextile :\n1. divisible par 400 : oui ;\n2. sinon divisible par 100 : non ;\n3. sinon divisible par 4 : oui.',
+    g9: 'Un nombre premier a exactement deux diviseurs : 1 et lui-même. Retourne `True` si `n` est premier.',
+    g10: 'Retourne le plus grand diviseur commun à `a` et `b`.\nMéthode : tant que `b` n\'est pas 0, remplace `(a, b)` par `(b, a % b)`.',
+    g11: 'Pars de `n`. S\'il est pair, divise-le par 2, sinon fais `3n + 1`.\nRetourne le nombre d\'étapes pour arriver à 1.',
+    g15: 'Retourne une nouvelle liste dans l\'ordre inverse, sans `reverse` ni `[::-1]`.',
+    g18: 'Décale chaque élément de `k` places vers la droite. Ceux qui sortent à droite reviennent au début.',
+    g25: 'Retourne la table de multiplication sous forme de liste de lignes, de 1 à `n`.',
+    g26: 'On te donne une liste de listes. Retourne une seule liste avec tous les éléments, dans l\'ordre.',
+    g29: 'Retourne `True` si le texte se lit pareil dans les deux sens, sans tenir compte des espaces ni des majuscules.',
+    g36: 'La liste est triée. Retourne `True` si `x` est dedans.\nRegarde la case du milieu, puis continue seulement dans la bonne moitié (dichotomie).',
+    g37: 'La liste est triée et peut contenir des doublons. Retourne le premier indice de `x`, ou `-1`.\nCoupe la zone de recherche en deux à chaque étape.',
+    g40: 'Tourne le tableau d\'un quart de tour vers la droite : la première colonne, lue de bas en haut, devient la première ligne.',
+    g43: 'Retourne la valeur qui apparaît le plus souvent.',
+    g47: 'La liste peut contenir des nombres et d\'autres listes. Additionne tous les nombres. Quand tu trouves une liste, rappelle la fonction dessus.',
+    g48: 'Retourne `True` si chaque parenthèse, crochet ou accolade ouvert est refermé dans le bon ordre.\nUtilise une pile.',
+    g49: 'En notation polonaise inversée, le signe vient après les deux nombres.\n1. Empile les nombres.\n2. À chaque signe (`+ - *`), dépile deux nombres, calcule, empile le résultat.',
+    g50: 'Trouve deux positions différentes dont les valeurs ont pour somme `cible`. Retourne `[i, j]` avec `i < j`, sinon `[]`.',
+    t1: 'Additionne les éléments sans boucle ni `sum` : premier élément + somme du reste.',
+    t2: 'Retourne l\'écriture en base 2 de `n`, sous forme de texte, avec une fonction qui s\'appelle elle-même.',
+    t3: 'Retourne `True` si le mot se lit pareil dans les deux sens.\nCompare la première et la dernière lettre, puis recommence sur l\'intérieur.',
+    t4: 'Retourne le nombre minimal de coups pour les tours de Hanoï avec `n` disques.\nIl faut déplacer `n - 1` disques, puis le grand, puis encore les `n - 1`.',
+    t5: 'Retourne le texte à l\'envers : mets chaque lettre dans une pile, puis retire-les avec `pop()`.',
+    t6: 'Une file sert le premier arrivé en premier. `["e", x]` ajoute `x`, `["d"]` retire le plus ancien.\nRetourne la liste des valeurs retirées.',
+    t7: 'Pour chaque case, trouve le premier nombre plus grand situé à sa droite (ou `-1`). Retourne la liste des réponses.',
+    t8: 'Coupe la liste en deux : la gauche a `len(L) // 2` éléments, la droite a le reste.\nExemple : `[1, 2, 3]` donne `([1], [2, 3])`.',
+    t9: 'Les deux listes sont déjà triées. Réunis-les en une seule liste triée en comparant leurs premiers éléments restants. Sans `sorted` ni `.sort`.',
+    t10: 'Trie avec le tri fusion :\n1. coupe la liste en deux ;\n2. trie chaque moitié avec la même fonction ;\n3. fusionne les deux moitiés.',
+    t11: 'Retourne le nombre de nœuds de l\'arbre.',
+    t12: 'Retourne le nombre d\'étages de l\'arbre (arbre vide : 0, un seul nœud : 1).',
+    t13: 'Compte les feuilles : les nœuds qui n\'ont aucun enfant.',
+    t15: 'Parcours préfixe : retourne les valeurs dans l\'ordre racine, gauche, droite.',
+    t16: 'Parcours infixe : retourne les valeurs dans l\'ordre gauche, racine, droite.',
+    t17: 'Parcours postfixe : retourne les valeurs dans l\'ordre gauche, droite, racine.',
+    t18: 'Retourne les valeurs étage par étage, de gauche à droite. Utilise une file (`deque`).',
+    t19: 'Dans un arbre binaire de recherche, les plus petits sont à gauche, les plus grands à droite.\nRetourne `True` si `x` est dedans.',
+    t20: 'Ajoute `x` au bon endroit d\'un arbre binaire de recherche (petits à gauche, grands à droite) et retourne l\'arbre. Si `x` existe déjà, ne change rien.',
+    t21: 'Retourne `True` si, pour chaque nœud, tout ce qui est à gauche est plus petit et tout ce qui est à droite plus grand.\nAstuce : le parcours infixe doit être croissant.',
+    t22: 'Retourne le nombre de voisins du point `s`.',
+    t23: 'Compte les liens du graphe (il va dans les deux sens). Chaque lien apparaît deux fois dans le dictionnaire.',
+    t24: 'Retourne, par ordre alphabétique, les points voisins à la fois de `a` et de `b`.',
+    t25: 'Construis un tableau : la case `[i][j]` vaut 1 si les points `ordre[i]` et `ordre[j]` sont reliés, sinon 0.',
+    t26: 'Parcours en largeur : visite le départ, puis ses voisins, puis les voisins des voisins. Retourne l\'ordre de visite.',
+    t27: 'Parcours en profondeur : avance le plus loin possible avant de revenir en arrière. Utilise la récursivité et retourne l\'ordre de visite.',
+    t28: 'Retourne `True` si on peut aller de `a` à `b` en suivant les liens.',
+    t29: 'Retourne le plus petit nombre de liens pour aller de `a` à `b`, ou `-1`. Utilise un parcours en largeur.',
+    t30: 'Retourne `True` si, depuis n\'importe quel point, on peut atteindre tous les autres.',
+    t31: 'Chaque lien a une longueur : `g = {point: {voisin: longueur}}`.\nRetourne un dictionnaire avec la plus courte distance du départ à chaque point accessible (algorithme de Dijkstra).',
+    t40: 'Retourne le terme `n` de Fibonacci (0, 1, 1, 2, 3, 5…). Garde les résultats dans un dictionnaire `memo` pour ne pas les recalculer.',
+    t42: 'Dans une grille, tu avances seulement vers la droite ou vers le bas. Retourne le nombre de chemins entre le coin en haut à gauche et le coin en bas à droite.',
+    t43: 'Retourne le plus petit nombre de pièces pour faire exactement `somme`, ou `-1`. Chaque pièce peut servir plusieurs fois.',
+    t44: 'Choisis des objets sans dépasser la `capacite` (chaque objet une fois au plus). Retourne la plus grande valeur totale possible.',
+    t45: 'Trouve la plus longue suite de lettres présente dans les deux textes, dans le même ordre mais pas forcément côte à côte. Retourne sa longueur.',
+    e2: 'Tri à bulles : compare les voisins deux par deux et échange-les s\'ils sont mal rangés. Recommence tant qu\'il y a des échanges. Retourne une copie triée.',
+    e5: 'La liste est triée. Retourne la position où glisser `x` pour qu\'elle le reste (avant les valeurs égales). Cherche par dichotomie.'
+  };
+  const py = v => v === null ? 'None' : v === true ? 'True' : v === false ? 'False' : Array.isArray(v) ? '[' + v.map(py).join(', ') + ']' : typeof v === 'object' ? '{' + Object.entries(v).map(([k, x]) => '"' + k + '": ' + py(x)).join(', ') + '}' : JSON.stringify(v);
+  B.forEach(e => {
+    const id = e[0], t = G[id], m = e[4].match(/^`([^`]+)`( :)? ?/);
+    if (/^n\d/.test(id)) return;
+    let d = e[4];
+    if (m && t && t.type === 'call') {
+      let corps = C[id] || d.slice(m[0].length).replace(/^retourne/, 'Elle retourne');
+      if (!C[id]) corps = corps[0].toUpperCase() + corps.slice(1);
+      if (C[id] && d.includes('Un arbre vide')) corps += '\nUn arbre vide s\'écrit `[]`. Un nœud s\'écrit `[valeur, gauche, droite]`.';
+      if (C[id] && d.includes('adjacence')) corps += '\nLe graphe `g` associe à chaque point (sommet) la liste de ses voisins.';
+      d = 'Écris la fonction `' + m[1] + '`.\n' + corps;
+    }
+    if (t && t.type === 'call' && !d.includes('Exemple')) {
+      const c = t.cases[0], ex = t.fn + '(' + c.args.map(py).join(', ') + ')', r = py(c.expected);
+      if (ex.length + r.length < 120) d += '\nExemple : `' + ex + '` retourne `' + r + '`.';
+    }
+    if (t && /^b\d+$/.test(id) && id !== 'b32') {
+      const c = t.cases[0];
+      d += (c.pre ? '\nExemple : avec `' + c.pre.trim().split('\n').join('` et `') + '`, ton programme affiche :' : '\nTon programme doit afficher :') + '\n`' + c.out.trim().split('\n').join('`\n`') + '`';
+    }
+    e[4] = d;
+  });
+
+  /* 4 niveaux */
+  const niveaux = {
+    facile: 'g4 g5 g6 g7 g12 g13 g14 g15 g20 g23 g24 g27 g28 g32 g35 g38 g41 b13 b15 b16 b19 b20 b21 b23 b25 b26 b27 b30 t1 t5 t8 t22 t32 t33 t34 ex3 ex4 ex5 ex6 ex7 ex13 ex14 ex15 ex20 ex24 ex28 ex30',
+    intermediaire: 'g11 g18 g19 g26'
+  };
+  const nv = {};
+  Object.entries(niveaux).forEach(([n, ids]) => ids.split(' ').forEach(id => { nv[id] = n; }));
+  B.forEach(e => { if (nv[e[0]]) e[2] = nv[e[0]]; });
+
+  /* exercices écrits dans index.html */
+  const noms = { facile: 'Niveau 2 · Facile', debutant: 'Niveau 1 · Débutant', intermediaire: 'Niveau 3 · Intermédiaire', difficile: 'Niveau 4 · Approfondissement' };
+  if (typeof document !== 'undefined') document.querySelectorAll('.exercise-card[data-testid^="exercise-card-ex"]').forEach(c => {
+    const id = c.dataset.testid.replace('exercise-card-', ''), n = nv[id] || c.dataset.level;
+    c.dataset.level = n;
+    const badge = c.querySelector('.card-level'), d = c.querySelector('.exercise-desc');
+    if (badge) { badge.className = 'card-level ' + n; badge.textContent = noms[n]; }
+    if (d) d.innerHTML = d.innerHTML.trim().replace(/\s+/g, ' ').replace(/\. (?=[A-ZÉ])/g, '.\n').replace(/Implémente/g, 'Programme');
+  });
+})();

@@ -12,7 +12,7 @@
 'use strict';
 
 // @VERSION-START
-const VERSION = 'fb8f231f09';
+const VERSION = 'e15cd5faed';
 // @VERSION-END
 
 // @PRECACHE-START

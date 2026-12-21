@@ -68,7 +68,7 @@ Pour vérifier le mode hors ligne : DevTools > Application > Service Workers, pu
   et de durée, import d'un fichier. À relancer après toute modification du code Python de `pyodide-worker.js`.
 - `python tests/e2e.py` (une fois : `pip install playwright` puis `playwright install chromium`) : lance le site dans un
   vrai Chromium avec les en-têtes de `vercel.json` (donc la vraie CSP) et teste le chargement, la console Python
-  (erreurs, `input()`, bouton Arrêter, délai de 10 s), les 159 solutions de référence de la banque d'exercices, la sauvegarde après rechargement,
+  (erreurs, `input()`, bouton Arrêter, délai de 10 s), les 178 solutions de référence de la banque d'exercices, la sauvegarde après rechargement,
   le mode hors ligne, la mise à jour de la PWA, le clavier et le mobile. On peut cibler des groupes :
   `python tests/e2e.py console pwa` (groupes : chargement, console, exercices, persistance, pwa, acces, sql, gate).
   Le groupe `gate` lance `tests/gate-server.mjs` (vrai middleware, vraie fonction d'authentification) et teste dans Chromium : la gate sur
