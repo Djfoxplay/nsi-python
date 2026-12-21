@@ -1037,3 +1037,5 @@ ol.lesson-list { list-style: decimal; }
 .lesson-inner a { color: var(--accent2); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .exercise-desc { white-space: pre-line; }
 .card-level.facile { color: #38bdf8; border-color: rgba(56,189,248,.35); background: rgba(56,189,248,.08); }
+.cheat-scroll { scrollbar-gutter: stable; }
+.cc-item:not(.is-center) .cheat-scroll { overflow: hidden; }
